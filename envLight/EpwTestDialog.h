@@ -571,7 +571,7 @@ private:
         m_perspectiveQueryOverlay->raise();
         m_queryIntensityLabel->setText(tr("光强：%1 W/(m²·sr)").arg(result.diffuseSkyRadianceWPerM2Sr, 0, 'g', 10));
         m_epwEnergyLabel->setText(tr("EPW太阳方向：a=%1°, h=%2° | 散射辐亮度=%3 W/(m²·sr) | DNI=%4 W/m²").arg(result.sunAzimuthDeg, 0, 'f', 3).arg(result.sunAltitudeDeg, 0, 'f', 3).arg(result.diffuseSkyRadianceWPerM2Sr, 0, 'g', 10).arg(result.dniWPerM2, 0, 'f', 3));
-        if (m_viewTabs) m_viewTabs->setCurrentIndex(1);
+        //if (m_viewTabs) m_viewTabs->setCurrentIndex(1);
 
         m_queryResult->setText(tr("API calculateEpwSunEnergy() 已直接使用当前 EPW 行：Lat=%1°, Lon=%2°, TZ=%3, %4-%5-%6 %7:%8。先计算太阳 a/h，再用 DHI=%9 W/m² 对 CIE 天空做半球积分标定，得到太阳方向天空散射辐亮度 %10 W/(m²·sr)。DNI=%11 W/m² 为太阳直射分量，单位不同，不与散射辐亮度直接相加；EPW GHI=%12 W/m²，DHI+DNI·sin(h)=%13 W/m²。")
             .arg(input.latitudeDeg, 0, 'f', 4).arg(input.longitudeDeg, 0, 'f', 4).arg(input.timeZoneHours, 0, 'f', 1)
@@ -605,7 +605,7 @@ private:
         m_perspectiveQueryOverlay->setQuery(azimuth, altitude);
         m_perspectiveQueryOverlay->raise();
         m_queryIntensityLabel->setText(tr("光强：%1 W/(m²·sr)").arg(intensity, 0, 'g', 10));
-        if (m_viewTabs) m_viewTabs->setCurrentIndex(1);
+        //if (m_viewTabs) m_viewTabs->setCurrentIndex(1);
 
         m_queryResult->setText(tr("查询位置 a=%1°, h=%2°。该值直接由 CIE Sky 在这个精确方向上的相对辐亮度，经当前 EPW 行 DHI 半球积分标定后得到，不读取 Polar cell；单位为 W/(m²·sr)。Polar 仅用于显示定位点，Perspective View 已自动朝向该方向。DNI 太阳直射不包含在此天空散射方向值中。").arg(azimuth, 0, 'f', 3).arg(altitude, 0, 'f', 3));
     }
