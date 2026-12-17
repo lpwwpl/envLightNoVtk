@@ -1,4 +1,4 @@
-#ifndef EPWTESTDIALOG_H
+﻿#ifndef EPWTESTDIALOG_H
 #define EPWTESTDIALOG_H
 
 #include "EpwData.hpp"
@@ -236,7 +236,7 @@ public:
         m_altitudeSpin->setRange(0.0, 90.0);
         m_altitudeSpin->setDecimals(3);
         m_altitudeSpin->setSuffix(QString::fromUtf8("°"));
-        m_queryIntensityLabel = new QLabel(tr("光强：-- W/m²"), queryGroup);
+        m_queryIntensityLabel = new QLabel(tr("光强：-- W/(m²·sr)"), queryGroup);
         m_queryIntensityLabel->setMinimumWidth(150);
         m_queryIntensityLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
         QPushButton* queryButton = new QPushButton(tr("计算并定位"), queryGroup);
@@ -249,7 +249,7 @@ public:
         queryLayout->setColumnStretch(4, 1);
         rightLayout->addWidget(queryGroup, 2, 0, 1, 2);
 
-        m_queryResult = new QLabel(tr("光强：请先加载 EPW，然后输入 a/h。这里的光强为该 sky cell 对水平 DHI 的贡献 W/m²；DNI 为太阳直射，单独显示。"), right);
+        m_queryResult = new QLabel(tr("光强：请先加载 EPW，然后输入 a/h。这里直接计算该天空方向的连续辐亮度，不从 Polar cell 取值；DNI 为太阳直射，单独显示。"), right);
         m_queryResult->setWordWrap(true);
         m_queryResult->setTextInteractionFlags(Qt::TextSelectableByMouse);
         rightLayout->addWidget(m_queryResult, 3, 0, 1, 2);
@@ -455,8 +455,8 @@ private:
         if (m_cameraVfovSpin) m_cameraVfovSpin->setValue(80.0);
         m_perspectiveQueryOverlay->clearQuery();
         m_perspectiveQueryOverlay->raise();
-        m_queryIntensityLabel->setText(tr("光强：-- W/m²"));
-        m_queryResult->setText(tr("输入方位角 a 和高度角 h 后点击“计算并定位”。返回值是该 sky cell 对水平 DHI 的贡献；DNI 直射保持为独立量。"));
+        m_queryIntensityLabel->setText(tr("光强：-- W/(m²·sr)"));
+        m_queryResult->setText(tr("输入方位角 a 和高度角 h 后点击“计算并定位”。数值直接由该方向的 CIE Sky 相对分布乘 DHI 绝对标定系数得到，不经过 Polar cell。"));
 
         if (index < m_rawRows.size()) populateFieldDefinitions(m_rawRows[index]);
     }
@@ -476,6 +476,51 @@ private:
         }
     }
 
+    static QVector3D directionFromAzimuthAltitude(double azimuthDeg, double altitudeDeg)
+    {
+        const double pi = 3.14159265358979323846;
+        const double azimuth = azimuthDeg * pi / 180.0;
+        const double altitude = altitudeDeg * pi / 180.0;
+        const double cosAltitude = std::cos(altitude);
+        return QVector3D(static_cast<float>(cosAltitude * std::sin(azimuth)), static_cast<float>(cosAltitude * std::cos(azimuth)), static_cast<float>(std::sin(altitude)));
+    }
+
+    double directionalSkyRadiance(double azimuthDeg, double altitudeDeg, const EpwRecord& record) const
+    {
+        const double pi = 3.14159265358979323846;
+        const QDate date(record.year, record.month, record.day);
+        const double decimalHour = midpointHour(record);
+        const double dhi = validRadiation(record.dhi, m_document.recordsPerHour);
+        if (dhi <= 0.0 || !date.isValid()) return 0.0;
+
+        const SSLib::Vec3f sun = SSLib::SunDirection(static_cast<float>(decimalHour), static_cast<float>(m_document.location.timeZone), date.dayOfYear(), static_cast<float>(m_document.location.latitude), static_cast<float>(m_document.location.longitude));
+        const int cieType = m_cieTypeCombo->currentData().toInt();
+        const int altitudeSteps = 72;
+        const int azimuthSteps = 288;
+        const double dAltitude = (0.5 * pi) / static_cast<double>(altitudeSteps);
+        const double dAzimuth = (2.0 * pi) / static_cast<double>(azimuthSteps);
+        double projectedIntegral = 0.0;
+
+        for (int altitudeIndex = 0; altitudeIndex < altitudeSteps; ++altitudeIndex) {
+            const double altitude = (altitudeIndex + 0.5) * dAltitude;
+            const double sinAltitude = std::sin(altitude);
+            const double cosAltitude = std::cos(altitude);
+            for (int azimuthIndex = 0; azimuthIndex < azimuthSteps; ++azimuthIndex) {
+                const double azimuth = (azimuthIndex + 0.5) * dAzimuth;
+                const SSLib::Vec3f direction(static_cast<float>(cosAltitude * std::sin(azimuth)), static_cast<float>(cosAltitude * std::cos(azimuth)), static_cast<float>(sinAltitude));
+                const double relativeValue = std::max(0.0, static_cast<double>(SSLib::CIEStandardSky(cieType, direction, sun, 1.0f)));
+                projectedIntegral += relativeValue * sinAltitude * cosAltitude * dAltitude * dAzimuth;
+            }
+        }
+
+        if (projectedIntegral <= 1.0e-12) return 0.0;
+        const double absoluteScale = dhi / projectedIntegral;
+        const QVector3D queryDirection = directionFromAzimuthAltitude(azimuthDeg, altitudeDeg);
+        const SSLib::Vec3f querySky(queryDirection.x(), queryDirection.y(), queryDirection.z());
+        const double relativeAtQuery = std::max(0.0, static_cast<double>(SSLib::CIEStandardSky(cieType, querySky, sun, 1.0f)));
+        return relativeAtQuery * absoluteScale;
+    }
+
     void queryPosition()
     {
         if (!m_hasDocument) {
@@ -485,14 +530,9 @@ private:
 
         const double azimuth = m_azimuthSpin->value();
         const double altitude = m_altitudeSpin->value();
-        SkyCellSample sample;
-        if (!m_polar->sampleCell(azimuth, altitude, sample)) {
-            m_queryIntensityLabel->setText(tr("光强：-- W/m²"));
-            m_queryResult->setText(tr("该方向没有对应的上半球 sky cell。"));
-            m_polar->clearQueryMarker();
-            m_perspectiveQueryOverlay->clearQuery();
-            return;
-        }
+        const int index = std::max(0, std::min(m_recordSpin->value() - 1, m_document.records.size() - 1));
+        const EpwRecord& record = m_document.records[index];
+        const double intensity = directionalSkyRadiance(azimuth, altitude, record);
 
         m_polar->setQueryMarker(azimuth, altitude);
         SkyPerspectiveParameters perspectiveParameters = m_perspective->parameters();
@@ -506,13 +546,10 @@ private:
         if (m_cameraPitchSpin) m_cameraPitchSpin->setValue(altitude);
         m_perspectiveQueryOverlay->setQuery(azimuth, altitude);
         m_perspectiveQueryOverlay->raise();
-        m_queryIntensityLabel->setText(tr("光强：%1 W/m²").arg(sample.value, 0, 'g', 10));
-        if (m_viewTabs) m_viewTabs->setCurrentIndex(1);
-        QString azimuthRange;
-        if (sample.azimuthMinDeg <= sample.azimuthMaxDeg) azimuthRange = tr("%1° ~ %2°").arg(sample.azimuthMinDeg, 0, 'f', 3).arg(sample.azimuthMaxDeg, 0, 'f', 3);
-        else azimuthRange = tr("%1° ~ 360° / 0° ~ %2°").arg(sample.azimuthMinDeg, 0, 'f', 3).arg(sample.azimuthMaxDeg, 0, 'f', 3);
+        m_queryIntensityLabel->setText(tr("光强：%1 W/(m²·sr)").arg(intensity, 0, 'g', 10));
+        //if (m_viewTabs) m_viewTabs->setCurrentIndex(1);
 
-        m_queryResult->setText(tr("查询位置 a=%1°, h=%2°，落入 cell #%3；cell 方位范围=%4，高度范围=%5° ~ %6°，立体角 dΩ=%7 sr。Perspective View 已自动朝向该方向，画面中央的红色十字圆环就是定位点；太阳直射 DNI 不包含在这个散射 cell 值中。").arg(azimuth, 0, 'f', 3).arg(altitude, 0, 'f', 3).arg(sample.index + 1).arg(azimuthRange).arg(sample.altitudeMinDeg, 0, 'f', 3).arg(sample.altitudeMaxDeg, 0, 'f', 3).arg(sample.solidAngle, 0, 'g', 8));
+        m_queryResult->setText(tr("查询位置 a=%1°, h=%2°。该值直接由 CIE Sky 在这个精确方向上的相对辐亮度，经当前 EPW 行 DHI 半球积分标定后得到，不读取 Polar cell；单位为 W/(m²·sr)。Polar 仅用于显示定位点，Perspective View 已自动朝向该方向。DNI 太阳直射不包含在此天空散射方向值中。").arg(azimuth, 0, 'f', 3).arg(altitude, 0, 'f', 3));
     }
 
 private:
