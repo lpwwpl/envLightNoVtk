@@ -8,6 +8,12 @@ class QPointF;
 class QVector3D;
 // 8-bit display image. RGB values are expected in [0, 255].
 struct sRGB {
+/**
+ * @brief 执行 s RGB，用于全景图像数据结构、读取与投影处理接口。
+ * @details 所属模块：全景图像数据结构、读取与投影处理接口。
+ * @param 参数 r_、g_、b_、b_；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
     double r, g, b;
     sRGB(double r_ = 0.0, double g_ = 0.0, double b_ = 0.0) : r(r_), g(g_), b(b_) {}
 
@@ -17,18 +23,48 @@ struct sRGB {
 
 struct Image {
     int width, height;
+/**
+ * @brief 执行 Image，用于全景图像数据结构、读取与投影处理接口。
+ * @details 所属模块：全景图像数据结构、读取与投影处理接口。
+ * @param 无显式参数。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
     std::vector<std::vector<sRGB>> data; // data[y][x], display-only 8-bit range
+/**
+ * @brief 执行 Image，用于全景图像数据结构、读取与投影处理接口。
+ * @details 所属模块：全景图像数据结构、读取与投影处理接口。
+ * @param 参数 w、h；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
     Image() : width(0), height(0) {}
     Image(int w, int h) : width(w), height(h) {
         data.resize(static_cast<size_t>(h), std::vector<sRGB>(static_cast<size_t>(w)));
     }
+/**
+ * @brief 执行 at，用于全景图像数据结构、读取与投影处理接口。
+ * @details 所属模块：全景图像数据结构、读取与投影处理接口。
+ * @param 参数 x、y；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 sRGB& 结果。
+ */
     sRGB& at(int x, int y) { return data[static_cast<size_t>(y)][static_cast<size_t>(x)]; }
+/**
+ * @brief 执行 at，用于全景图像数据结构、读取与投影处理接口。
+ * @details 所属模块：全景图像数据结构、读取与投影处理接口。
+ * @param 参数 x、y；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 sRGB& 结果。
+ */
     const sRGB& at(int x, int y) const { return data[static_cast<size_t>(y)][static_cast<size_t>(x)]; }
 };
 
 // Scene-linear floating-point RGB. Values are intentionally NOT clamped to [0,1] or [0,255].
 // HDR/EXR radiance ratios are preserved in this representation.
 struct LinearRGB {
+/**
+ * @brief 执行 Linear RGB，用于全景图像数据结构、读取与投影处理接口。
+ * @details 所属模块：全景图像数据结构、读取与投影处理接口。
+ * @param 参数 r_、g_、b_、b_；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
     float r, g, b;
     LinearRGB(float r_ = 0.0f, float g_ = 0.0f, float b_ = 0.0f) : r(r_), g(g_), b(b_) {}
 
@@ -38,16 +74,40 @@ struct LinearRGB {
 
 struct HDRImage {
     int width, height;
+/**
+ * @brief 执行 HDRImage，用于全景图像数据结构、读取与投影处理接口。
+ * @details 所属模块：全景图像数据结构、读取与投影处理接口。
+ * @param 无显式参数。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
     std::vector<LinearRGB> data; // contiguous row-major scene-linear pixels
 
+/**
+ * @brief 执行 HDRImage，用于全景图像数据结构、读取与投影处理接口。
+ * @details 所属模块：全景图像数据结构、读取与投影处理接口。
+ * @param 参数 w；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
     HDRImage() : width(0), height(0) {}
     HDRImage(int w, int h)
         : width(w), height(h),
           data(static_cast<size_t>(w) * static_cast<size_t>(h)) {}
 
+/**
+ * @brief 执行 at，用于全景图像数据结构、读取与投影处理接口。
+ * @details 所属模块：全景图像数据结构、读取与投影处理接口。
+ * @param 参数 x、y；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 LinearRGB& 结果。
+ */
     LinearRGB& at(int x, int y) {
         return data[static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(x)];
     }
+/**
+ * @brief 执行 at，用于全景图像数据结构、读取与投影处理接口。
+ * @details 所属模块：全景图像数据结构、读取与投影处理接口。
+ * @param 参数 x、y；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 LinearRGB& 结果。
+ */
     const LinearRGB& at(int x, int y) const {
         return data[static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(x)];
     }

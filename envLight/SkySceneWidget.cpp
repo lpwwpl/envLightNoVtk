@@ -14,6 +14,12 @@ namespace
 {
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kDegToRad = kPi / 180.0;
+/**
+ * @brief 处理天空相关量Scene Widget。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 VertexBuffer；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
 }
 
 SkySceneWidget::SkySceneWidget(QWidget* parent) : QOpenGLWidget(parent), m_lineVbo(QOpenGLBuffer::VertexBuffer)
@@ -22,6 +28,12 @@ SkySceneWidget::SkySceneWidget(QWidget* parent) : QOpenGLWidget(parent), m_lineV
     setFocusPolicy(Qt::StrongFocus);
 }
 
+/**
+ * @brief 处理天空相关量SkySceneWidget。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 SkySceneWidget:: 结果。
+ */
 SkySceneWidget::~SkySceneWidget()
 {
     if (!context())
@@ -35,6 +47,12 @@ SkySceneWidget::~SkySceneWidget()
     doneCurrent();
 }
 
+/**
+ * @brief 设置Scene State。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 state；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::setSceneState(const SkySceneState& state)
 {
     m_state = state;
@@ -53,11 +71,23 @@ void SkySceneWidget::setSceneState(const SkySceneState& state)
     update();
 }
 
+/**
+ * @brief 执行 scene State，用于三维天空穹顶、太阳、地面和辅助线绘制。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 SkySceneState& 结果。
+ */
 const SkySceneState& SkySceneWidget::sceneState() const
 {
     return m_state;
 }
 
+/**
+ * @brief 初始化GL。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::initializeGL()
 {
     initializeOpenGLFunctions();
@@ -71,11 +101,23 @@ void SkySceneWidget::initializeGL()
     m_glReady = true;
 }
 
+/**
+ * @brief 调整尺寸GL。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 width、height；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::resizeGL(int width, int height)
 {
     glViewport(0, 0, width, height);
 }
 
+/**
+ * @brief 绘制GL。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::paintGL()
 {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -106,12 +148,24 @@ void SkySceneWidget::paintGL()
     paintLabels(mvp);
 }
 
+/**
+ * @brief 处理鼠标Press Event。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::mousePressEvent(QMouseEvent* event)
 {
     m_lastMousePosition = event->pos();
     QOpenGLWidget::mousePressEvent(event);
 }
 
+/**
+ * @brief 处理鼠标Move Event。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::mouseMoveEvent(QMouseEvent* event)
 {
     if (event->buttons() & Qt::LeftButton)
@@ -125,6 +179,12 @@ void SkySceneWidget::mouseMoveEvent(QMouseEvent* event)
     QOpenGLWidget::mouseMoveEvent(event);
 }
 
+/**
+ * @brief 处理滚轮Event。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::wheelEvent(QWheelEvent* event)
 {
     const float steps = event->angleDelta().y() / 120.0f;
@@ -133,6 +193,12 @@ void SkySceneWidget::wheelEvent(QWheelEvent* event)
     event->accept();
 }
 
+/**
+ * @brief 创建Shader。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::createShader()
 {
     m_colorProgram = std::make_unique<QOpenGLShaderProgram>();
@@ -141,6 +207,12 @@ void SkySceneWidget::createShader()
     m_colorProgram->link();
 }
 
+/**
+ * @brief 绘制Sky Sphere。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::drawSkySphere(const QMatrix4x4& mvp)
 {
     const double radius = m_state.sphereRadius;
@@ -176,6 +248,12 @@ void SkySceneWidget::drawSkySphere(const QMatrix4x4& mvp)
     drawLines(lines, QVector4D(0.72f, 0.77f, 0.84f, 0.24f), mvp, GL_LINES, 1.0f);
 }
 
+/**
+ * @brief 绘制World Axes。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::drawWorldAxes(const QMatrix4x4& mvp)
 {
     const float length = static_cast<float>(m_state.sphereRadius * 1.28);
@@ -184,6 +262,12 @@ void SkySceneWidget::drawWorldAxes(const QMatrix4x4& mvp)
     drawLines({QVector3D(0.0f, 0.0f, 0.0f), QVector3D(0.0f, 0.0f, length)}, QVector4D(0.25f, 0.55f, 1.0f, 1.0f), mvp, GL_LINES, 2.2f);
 }
 
+/**
+ * @brief 绘制Sky Axes And Horizon。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::drawSkyAxesAndHorizon(const QMatrix4x4& mvp)
 {
     const float axisLength = static_cast<float>(m_state.sphereRadius * 1.14);
@@ -204,6 +288,12 @@ void SkySceneWidget::drawSkyAxesAndHorizon(const QMatrix4x4& mvp)
 }
 
 
+/**
+ * @brief 绘制Sun Path。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::drawSunPath(const QMatrix4x4& mvp)
 {
     if (m_state.sunPathWorld.size() < 2)
@@ -221,6 +311,12 @@ void SkySceneWidget::drawSunPath(const QMatrix4x4& mvp)
     drawPoints(path, QVector4D(1.0f, 0.72f, 0.18f, 0.82f), mvp, 4.0f);
 }
 
+/**
+ * @brief 绘制Sun。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::drawSun(const QMatrix4x4& mvp)
 {
     const QVector3D sunPosition = m_state.sunDirectionWorld * static_cast<float>(m_state.sphereRadius * 1.015);
@@ -230,6 +326,12 @@ void SkySceneWidget::drawSun(const QMatrix4x4& mvp)
     drawPoints({sunPosition}, sunColor, mvp, 11.0f);
 }
 
+/**
+ * @brief 绘制Camera。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::drawCamera(const QMatrix4x4& mvp)
 {
     const QVector3D origin = m_state.cameraOriginWorld;
@@ -262,6 +364,12 @@ void SkySceneWidget::drawCamera(const QMatrix4x4& mvp)
     }
 }
 
+/**
+ * @brief 绘制Lines。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 vertices、color、mvp、primitive、lineWidth；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::drawLines(const std::vector<QVector3D>& vertices, const QVector4D& color, const QMatrix4x4& mvp, GLenum primitive, float lineWidth)
 {
     if (!m_glReady || !m_colorProgram || vertices.empty())
@@ -286,6 +394,12 @@ void SkySceneWidget::drawLines(const std::vector<QVector3D>& vertices, const QVe
     m_lineVao.release();
 }
 
+/**
+ * @brief 绘制Points。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 vertices、color、mvp、pointSize；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::drawPoints(const std::vector<QVector3D>& vertices, const QVector4D& color, const QMatrix4x4& mvp, float pointSize)
 {
     if (!m_glReady || !m_colorProgram || vertices.empty())
@@ -310,6 +424,12 @@ void SkySceneWidget::drawPoints(const std::vector<QVector3D>& vertices, const QV
     m_lineVao.release();
 }
 
+/**
+ * @brief 计算射线Sphere Intersection Point。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 origin、direction、hitPoint；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 bool SkySceneWidget::raySphereIntersectionPoint(const QVector3D& origin, const QVector3D& direction, QVector3D& hitPoint) const
 {
     if (!m_state.finiteSkySphere || direction.lengthSquared() < 1.0e-12f)
@@ -337,6 +457,12 @@ bool SkySceneWidget::raySphereIntersectionPoint(const QVector3D& origin, const Q
     return true;
 }
 
+/**
+ * @brief 执行 project To Widget，用于三维天空穹顶、太阳、地面和辅助线绘制。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 point、mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QPointF 结果。
+ */
 QPointF SkySceneWidget::projectToWidget(const QVector3D& point, const QMatrix4x4& mvp) const
 {
     const QVector4D clip = mvp * QVector4D(point, 1.0f);
@@ -348,6 +474,12 @@ QPointF SkySceneWidget::projectToWidget(const QVector3D& point, const QMatrix4x4
     return QPointF((ndc.x() * 0.5 + 0.5) * width(), (1.0 - (ndc.y() * 0.5 + 0.5)) * height());
 }
 
+/**
+ * @brief 绘制Labels。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::paintLabels(const QMatrix4x4& mvp)
 {
     QPainter painter(this);
@@ -379,6 +511,12 @@ void SkySceneWidget::paintLabels(const QMatrix4x4& mvp)
     if (!m_state.sunText.isEmpty()) { painter.drawText(10, y, m_state.sunText); }
 }
 
+/**
+ * @brief 绘制Projected Label。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 painter、point、text、color、mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkySceneWidget::drawProjectedLabel(QPainter& painter, const QVector3D& point, const QString& text, const QColor& color, const QMatrix4x4& mvp) const
 {
     const QPointF position = projectToWidget(point, mvp);
@@ -390,6 +528,12 @@ void SkySceneWidget::drawProjectedLabel(QPainter& painter, const QVector3D& poin
     painter.drawText(position + QPointF(4.0, -4.0), text);
 }
 
+/**
+ * @brief 归一化d Or。
+ * @details 所属模块：三维天空穹顶、太阳、地面和辅助线绘制。
+ * @param 参数 value、fallback；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 QVector3D SkySceneWidget::normalizedOr(const QVector3D& value, const QVector3D& fallback)
 {
     if (value.lengthSquared() < 1.0e-12f)

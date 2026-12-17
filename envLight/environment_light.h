@@ -17,6 +17,12 @@
 // 方向
 struct Direction {
     double theta;  // 天顶角 [0, π]
+/**
+ * @brief 执行 Direction，用于环境光模型、方向采样与天空辐亮度接口。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 t、p、p；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
     double phi;    // 方位角 [0, 2π)
     Direction(double t = 0.0, double p = 0.0) : theta(t), phi(p) {}
 };
@@ -34,6 +40,12 @@ public:
     virtual ~EnvironmentLight() = default;
     virtual double getRadiance(const Direction& dir) const = 0;
     virtual sRGB getRGB(const Direction& dir) const = 0;
+/**
+ * @brief 采样当前对象状态。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 dir；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 EnvironmentSample 结果。
+ */
     EnvironmentSample sample(const Direction& dir) const {
         return { getRadiance(dir), getRGB(dir) };
     }
@@ -44,9 +56,27 @@ public:
 // ================================================================
 class UniformSky : public EnvironmentLight {
 public:
+/**
+ * @brief 执行 Uniform Sky，用于环境光模型、方向采样与天空辐亮度接口。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 radiance、color、color；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 public: 结果。
+ */
     UniformSky(double radiance = 1.0, const sRGB& color = sRGB(1.0, 1.0, 1.0))
         : m_radiance(radiance), m_color(color) {}
+/**
+ * @brief 读取Radiance。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 double 结果。
+ */
     double getRadiance(const Direction&) const override { return m_radiance; }
+/**
+ * @brief 读取RGB。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 sRGB 结果。
+ */
     sRGB getRGB(const Direction&) const override { return m_color; }
 private:
     double m_radiance;
@@ -58,13 +88,31 @@ private:
 // ================================================================
 class CIEOvercastSky : public EnvironmentLight {
 public:
+/**
+ * @brief 计算CIE相关量Overcast Sky。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 zenithRadiance、zenithColor、zenithColor；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 public: 结果。
+ */
     CIEOvercastSky(double zenithRadiance = 100.0,
         const sRGB& zenithColor = sRGB(1.0, 1.0, 0.9))
         : m_Lz(zenithRadiance), m_colorZenith(zenithColor) {}
+/**
+ * @brief 读取Radiance。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 dir；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
     double getRadiance(const Direction& dir) const override {
         double cosTheta = std::cos(dir.theta);
         return m_Lz * (1.0 + 2.0 * cosTheta) / 3.0;
     }
+/**
+ * @brief 读取RGB。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 dir；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 sRGB 结果。
+ */
     sRGB getRGB(const Direction& dir) const override {
         double cosTheta = std::cos(dir.theta);
         double weight = 0.6 + 0.4 * cosTheta;
@@ -103,6 +151,12 @@ enum class CieSkyType {
 
 class CIESkyModel : public EnvironmentLight {
 public:
+/**
+ * @brief 计算CIE相关量Sky Model。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 skyType、sunTheta、sunPhi、zenithRadiance、zenithColor、warmIntensity；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 public: 结果。
+ */
     CIESkyModel(CieSkyType skyType, double sunTheta, double sunPhi,
         double zenithRadiance = 100.0,
         const sRGB& zenithColor = sRGB(1.0, 1.0, 0.9),
@@ -113,11 +167,23 @@ public:
         setParameters(skyType);
     }
 
+/**
+ * @brief 读取Radiance。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 dir；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
     double getRadiance(const Direction& dir) const override {
         double relLum = getRelativeLuminance(dir);
         return m_Lz * relLum;
     }
 
+/**
+ * @brief 读取RGB。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 dir；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 sRGB 结果。
+ */
     sRGB getRGB(const Direction& dir) const override {
         double relLum = getRelativeLuminance(dir);
         if (relLum <= 0.0) return sRGB(0.0, 0.0, 0.0);
@@ -153,6 +219,12 @@ public:
         );
     }
 
+/**
+ * @brief 读取Relative Luminance。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 dir；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
     // 获取相对亮度（相对于天顶）
     double getRelativeLuminance(const Direction& dir) const {
         double chi = std::acos(
@@ -177,12 +249,42 @@ public:
         return (f_theta * g_chi) / (f_sun * g_zero);
     }
 
+/**
+ * @brief 读取Sun Direction。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 Direction 结果。
+ */
     Direction getSunDirection() const { return Direction(m_sunTheta, m_sunPhi); }
+/**
+ * @brief 读取Sky Type。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 CieSkyType 结果。
+ */
     CieSkyType getSkyType() const { return m_type; }
+/**
+ * @brief 读取Zenith Luminance。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 double 结果。
+ */
     double getZenithLuminance() const { return m_Lz; }
+/**
+ * @brief 设置Warm Intensity。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 intensity；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void setWarmIntensity(double intensity) { m_warmIntensity = intensity; }
 
 private:
+/**
+ * @brief 设置Parameters。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 type；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void setParameters(CieSkyType type) {
         // 15 种天空类型的 (a, b, c, d, e) 参数
         static const double params[15][5] = {
@@ -227,10 +329,22 @@ typedef CIESkyModel CIEGeneralSky;
 // ================================================================
 class USStandardAtmosphere1976Light : public EnvironmentLight {
 public:
+/**
+ * @brief 执行 USStandard Atmosphere1976 Light，用于环境光模型、方向采样与天空辐亮度接口。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 sunZenith、altitude_km、sunConst、sunConst；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 public: 结果。
+ */
     USStandardAtmosphere1976Light(double sunZenith, double altitude_km = 0.0,
         double sunConst = 1.0)
         : m_sunZenith(sunZenith), m_alt(altitude_km), m_sunConst(sunConst) {}
 
+/**
+ * @brief 读取Radiance。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 dir；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
     double getRadiance(const Direction& dir) const override {
         double cosZenith = std::cos(dir.theta);
         double rayleigh = (1.0 + cosZenith * cosZenith) / 2.0;
@@ -242,6 +356,12 @@ public:
         return rayleigh + sunDisc;
     }
 
+/**
+ * @brief 读取RGB。
+ * @details 所属模块：环境光模型、方向采样与天空辐亮度接口。
+ * @param 参数 dir；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 sRGB 结果。
+ */
     sRGB getRGB(const Direction& dir) const override {
         double rad = getRadiance(dir);
         if (rad <= 0.0) return sRGB(0.0, 0.0, 0.0);

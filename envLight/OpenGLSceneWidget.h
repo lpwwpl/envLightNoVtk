@@ -50,10 +50,10 @@ public:
         bool flipVertical = false,
         bool localCamera = true);
 
-	// World ENU��������
-	//�޸�Panorama ENU
+	// World ENU
+	//޸Panorama ENU
 	void setPanoramaBasis(const PanoramaBasis& basis);
-	//��Ҫɾ�� World ENU�������� Panorama ENU
+	//Ҫɾ World ENU Panorama ENU
 	void drawPanoramaAxes(const QMatrix4x4& mvp);
 
 
@@ -169,6 +169,12 @@ public:
     void setPanoramaImage(const Image& img);
     void setCorners(const std::vector<QPointF>& corners);
     void clearCorners();
+/**
+ * @brief 设置Panorama Basis。
+ * @details 所属模块：OpenGL三维场景和全景纹理显示接口。
+ * @param 参数 basis；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 	void setPanoramaBasis(PanoramaBasis basis) { m_panoramaBasis = basis; }
 
 protected:

@@ -10,6 +10,12 @@
 
 namespace {
 
+/**
+ * @brief 解析Number。
+ * @details 所属模块：EPW头部、逐时记录以及缺测值的解析。
+ * @param 参数 fields、index、missingAtOrAbove；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double parseNumber(
     const QStringList& fields,
     int index,
@@ -19,8 +25,7 @@ double parseNumber(
         return std::numeric_limits<double>::quiet_NaN();
 
     bool ok = false;
-    const double value =
-        fields[index].trimmed().toDouble(&ok);
+    const double value =  fields[index].trimmed().toDouble(&ok);
 
     if (!ok ||
         !std::isfinite(value) ||
@@ -31,6 +36,12 @@ double parseNumber(
     return value;
 }
 
+/**
+ * @brief 解析Positive Integer。
+ * @details 所属模块：EPW头部、逐时记录以及缺测值的解析。
+ * @param 参数 text、fallback；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 int 结果。
+ */
 int parsePositiveInteger(
     const QString& text,
     int fallback)
@@ -44,6 +55,12 @@ int parsePositiveInteger(
         : fallback;
 }
 
+/**
+ * @brief 读取并解析EPW文件，填充站点信息、记录频率和逐时天气记录。
+ * @details 所属模块：EPW头部、逐时记录以及缺测值的解析。
+ * @param 参数 filePath、document；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 } // namespace
 
 bool EpwReader::read(

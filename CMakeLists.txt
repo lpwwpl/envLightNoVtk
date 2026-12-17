@@ -10,13 +10,13 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-# Prefer Qt 6, but allow Qt 5.15 projects to build from the same tree.
+# Prefer Qt 6, but allow Qt 5.12 projects to build from the same tree.
 find_package(Qt6 QUIET COMPONENTS Widgets OpenGL OpenGLWidgets)
 if(Qt6_FOUND)
     set(QT_PACKAGE Qt6)
     set(QT_LIBS Qt6::Widgets Qt6::OpenGL Qt6::OpenGLWidgets)
 else()
-    find_package(Qt5 5.15 REQUIRED COMPONENTS Widgets OpenGL)
+    find_package(Qt5 5.12 REQUIRED COMPONENTS Widgets OpenGL)
     set(QT_PACKAGE Qt5)
     set(QT_LIBS Qt5::Widgets Qt5::OpenGL)
 endif()
@@ -59,6 +59,7 @@ set(ENVLIGHT_HEADERS
     ${ENVLIGHT_DIR}/stb_image.h
     ${ENVLIGHT_DIR}/stb_image_write.h
     ${ENVLIGHT_DIR}/tinyexr.h
+	${ENVLIGHT_DIR}/EpwTestDialog.h
 )
 
 add_executable(envLight

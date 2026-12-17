@@ -583,6 +583,12 @@
 //        else if (arg == "--aa" && i + 1 < argc) { aa = std::stoi(argv[++i]); if (aa < 1) aa = 1; }
 //        else if (arg == "--exposure" && i + 1 < argc) exposure = std::stof(argv[++i]);
 //        else if (arg == "--gamma" && i + 1 < argc) gamma = std::stof(argv[++i]);
+/**
+ * @brief 设置默认OpenGL格式、创建QApplication并显示主窗口。
+ * @details 所属模块：应用程序启动、OpenGL格式设置和主窗口创建。
+ * @param 参数 argc、argv；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 int 结果。
+ */
 //        else if (arg == "--help") { printHelp(argv[0]); return 0; }
 //        else {
 //            std::cerr << "未知选项: " << arg << std::endl;

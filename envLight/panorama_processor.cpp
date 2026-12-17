@@ -32,6 +32,12 @@
 // ----------------------------------------------------------------------
 namespace {
 
+/**
+ * @brief 计算点积3。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 a、b；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 	inline double dot3(const double a[3], const double b[3])
 	{
 		return a[0] * b[0]
@@ -39,6 +45,12 @@ namespace {
 			+ a[2] * b[2];
 	}
 
+/**
+ * @brief 计算叉积3。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 a、b、r；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 	inline void cross3(
 		const double a[3],
 		const double b[3],
@@ -49,6 +61,12 @@ namespace {
 		r[2] = a[0] * b[1] - a[1] * b[0];
 	}
 
+/**
+ * @brief 归一化3。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 v；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 	inline bool normalize3(double v[3])
 	{
 		const double len =
@@ -66,12 +84,24 @@ namespace {
 		return true;
 	}
 
+/**
+ * @brief 执行 srgb To Linear，用于JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 c；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 float 结果。
+ */
     float srgbToLinear(float c) {
         c = std::max(0.0f, std::min(1.0f, c));
         if (c <= 0.04045f) return c / 12.92f;
         return std::pow((c + 0.055f) / 1.055f, 2.4f);
     }
 
+/**
+ * @brief 执行 linear To SRGB，用于JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 c、gamma；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 float 结果。
+ */
     float linearToSRGB(float c, float gamma) {
         c = std::max(0.0f, std::min(1.0f, c));
         // Keep the historical gamma parameter useful while using the proper sRGB curve
@@ -83,6 +113,12 @@ namespace {
         return std::pow(c, 1.0f / std::max(gamma, 1e-6f));
     }
 
+/**
+ * @brief 执行 print HDRStats，用于JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 tag、img；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void printHDRStats(const char* tag, const HDRImage& img) {
         if (img.width <= 0 || img.height <= 0 || img.data.empty()) return;
         float maxR = 0.0f, maxG = 0.0f, maxB = 0.0f, maxLum = 0.0f;
@@ -106,6 +142,12 @@ namespace {
                   << std::endl;
     }
 
+/**
+ * @brief 加载EXR Regular。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 filename、img；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
     // Regular EXR: preserve TinyEXR float values exactly (no tone mapping here).
     bool loadEXR_Regular(const std::string& filename, HDRImage& img) {
         float* rgba = nullptr;
@@ -128,6 +170,12 @@ namespace {
         return false;
     }
 
+/**
+ * @brief 加载EXR Multi Part。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 filename、img；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
     // Multipart EXR: choose the first part containing RGB, request FLOAT and preserve it.
     bool loadEXR_MultiPart(const std::string& filename, HDRImage& img) {
         EXRVersion version;
@@ -210,6 +258,12 @@ namespace {
         return true;
     }
 
+/**
+ * @brief 加载EXR Deep。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 filename、img；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
     // Deep EXR: preserve the first sample per pixel, matching the previous project behavior.
     bool loadEXR_Deep(const std::string& filename, HDRImage& img) {
         DeepImage deep;
@@ -272,6 +326,12 @@ namespace {
         return true;
     }
 
+/**
+ * @brief 求射线与单位球的前向交点并转换为球面采样位置。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 origin、dir、basis、hit_u、hit_v；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
     // 射线与单位球面求交
     //bool raySphereIntersection(const double origin[3], const double dir[3],
     //    double& hit_u, double& hit_v) {
@@ -360,6 +420,12 @@ namespace {
 			hit_v);
 	}
 
+/**
+ * @brief 采样Panorama Bilinear。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 pano、u、v；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 LinearRGB 结果。
+ */
     // Bilinear sampling in scene-linear float; never quantize here.
     LinearRGB samplePanoramaBilinear(const HDRImage& pano, double u, double v) {
         if (pano.width <= 0 || pano.height <= 0) return LinearRGB();
@@ -391,6 +457,12 @@ namespace {
         return LinearRGB(r, g, b);
     }
 
+/**
+ * @brief 加载Image LDR。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 filename、img；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 } // namespace anonymous
 
 // ----------------------------------------------------------------------
@@ -405,6 +477,12 @@ bool PanoramaProcessor::loadImageLDR(const std::string& filename, HDRImage& img)
     FILE* file = _wfopen(wfilename.data(), L"rb");
 #else
     FILE* file = fopen(filename.c_str(), "rb");
+/**
+ * @brief 执行 if，用于JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 file；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 #endif 结果。
+ */
 #endif
     if (!file) {
         std::cerr << "无法打开文件: " << filename << std::endl;
@@ -435,6 +513,12 @@ bool PanoramaProcessor::loadImageLDR(const std::string& filename, HDRImage& img)
     return true;
 }
 
+/**
+ * @brief 加载Image EXR。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 filename、img；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 bool PanoramaProcessor::loadImageEXR(const std::string& filename, HDRImage& img) {
     if (loadEXR_Regular(filename, img)) return true;
     if (loadEXR_MultiPart(filename, img)) return true;
@@ -442,6 +526,12 @@ bool PanoramaProcessor::loadImageEXR(const std::string& filename, HDRImage& img)
     return false;
 }
 
+/**
+ * @brief 加载Image。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 filename、img；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 bool PanoramaProcessor::loadImage(const std::string& filename, HDRImage& img) {
     size_t dot = filename.find_last_of('.');
     if (dot == std::string::npos || dot + 1 >= filename.size()) return false;
@@ -459,6 +549,12 @@ bool PanoramaProcessor::loadImage(const std::string& filename, HDRImage& img) {
     return false;
 }
 
+/**
+ * @brief 求射线与单位球的前向交点并转换为球面采样位置。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 origin、dir、basis、hit_u、hit_v；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 //bool PanoramaProcessor::raySphereIntersection(const double origin[3], const double dir[3],
 //    double& hit_u, double& hit_v) {
 //    return ::raySphereIntersection(origin, dir, hit_u, hit_v);
@@ -478,6 +574,12 @@ bool PanoramaProcessor::raySphereIntersection(
 		hit_v);
 }
 
+/**
+ * @brief 计算Corner UVs。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 cx、cy、cz、yaw_deg、pitch_deg、roll_deg；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 std::vector<QPointF> 结果。
+ */
 std::vector<QPointF> PanoramaProcessor::computeCornerUVs(
     double cx, double cy, double cz,
     double yaw_deg, double pitch_deg, double roll_deg,
@@ -571,6 +673,12 @@ std::vector<QPointF> PanoramaProcessor::computeCornerUVs(
     return polygon;
 }
 
+/**
+ * @brief 执行 perspective From Panorama，用于JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 pano、cx、cy、cz、yaw_deg、pitch_deg；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 HDRImage 结果。
+ */
 HDRImage PanoramaProcessor::perspectiveFromPanorama(const HDRImage& pano,
     double cx, double cy, double cz,
     double yaw_deg, double pitch_deg, double roll_deg,
@@ -675,6 +783,12 @@ HDRImage PanoramaProcessor::perspectiveFromPanorama(const HDRImage& pano,
     return output;
 }
 
+/**
+ * @brief 转换ne Map For Display。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 src、exposure、gamma；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 Image 结果。
+ */
 Image PanoramaProcessor::toneMapForDisplay(const HDRImage& src, float exposure, float gamma) {
     Image out(src.width, src.height);
     if (src.width <= 0 || src.height <= 0 || src.data.empty()) return out;
@@ -722,6 +836,12 @@ Image PanoramaProcessor::toneMapForDisplay(const HDRImage& src, float exposure, 
     return out;
 }
 
+/**
+ * @brief 加载Image HDR。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 filename、img；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 bool PanoramaProcessor::loadImageHDR(const std::string& filename, HDRImage& img)
 {
     FILE* file = nullptr;
@@ -737,6 +857,12 @@ bool PanoramaProcessor::loadImageHDR(const std::string& filename, HDRImage& img)
     file = _wfopen(wfilename.data(), L"rb");
 #else
     file = fopen(filename.c_str(), "rb");
+/**
+ * @brief 执行 if，用于JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 file；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 #endif 结果。
+ */
 #endif
 
     if (!file) {
@@ -774,6 +900,12 @@ bool PanoramaProcessor::loadImageHDR(const std::string& filename, HDRImage& img)
     return true;
 }
 
+/**
+ * @brief 执行 camera To Panorama XYZ，用于JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 cameraX、cameraY、cameraZ、panoX、panoY、panoZ；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void PanoramaProcessor::cameraToPanoramaXYZ(
 	double cameraX,
 	double cameraY,
@@ -790,6 +922,12 @@ void PanoramaProcessor::cameraToPanoramaXYZ(
 	panoY = cameraX;
 	panoZ = cameraY;
 }
+/**
+ * @brief 创建Panorama Basis From North Up。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 nx、ny、nz、ux、uy、uz；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 //double PanoramaProcessor::applyNorthPanoramaOffset(double worldU, double northPanoramaDeg)
 //{
 //    // northPanoramaDeg is the horizontal position of geographic North in the
@@ -853,6 +991,12 @@ bool PanoramaProcessor::makePanoramaBasisFromNorthUp(
 
 	return true;
 }
+/**
+ * @brief 执行 direction To Panorama UV，用于JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 worldDir、basis、u、v；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 bool PanoramaProcessor::directionToPanoramaUV(
 	const double worldDir[3],
 	const PanoramaBasis& basis,
@@ -895,6 +1039,12 @@ bool PanoramaProcessor::directionToPanoramaUV(
 }
 
 
+/**
+ * @brief 执行 panorama UVTo World Direction，用于JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 u、v、basis、worldDir；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void PanoramaProcessor::panoramaUVToWorldDirection(
 	double u,
 	double v,
@@ -920,6 +1070,12 @@ void PanoramaProcessor::panoramaUVToWorldDirection(
 	}
 }
 
+/**
+ * @brief 计算世界坐标Direction To Panorama UV。
+ * @details 所属模块：JPG/EXR全景读取、色彩处理、透视投影和环境图生成。
+ * @param 参数 worldDir、basis、uv；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 bool PanoramaProcessor::worldDirectionToPanoramaUV(
 	const QVector3D& worldDir,
 	const PanoramaBasis& basis,

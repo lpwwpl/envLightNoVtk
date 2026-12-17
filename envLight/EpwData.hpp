@@ -6,6 +6,12 @@
 
 #include <limits>
 
+/**
+ * @brief 执行 epw Na N，用于当前模块。
+ * @details 所属模块：当前源码模块。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 double 结果。
+ */
 inline double epwNaN()
 {
     return std::numeric_limits<double>::quiet_NaN();

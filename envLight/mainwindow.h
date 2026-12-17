@@ -11,6 +11,7 @@
 #include "CIEWidget.h"
 #include "panorama_processor.h"
 class QMenuBar;
+class QTabWidget;
 
 class PanoramaLabel;
 class OpenGLSceneWidget;
@@ -33,6 +34,7 @@ private slots:
     void createMenu();
     void showSkyViewer();
     void showStandardSkyViewer();
+    void showEpwTest();
 private:
     void setupUI();
     void setupConnections();
@@ -52,7 +54,7 @@ private:
     QPushButton* m_loadBtn;
     QLabel* m_perspectiveLabel;
 
-    CIEWidget* m_cieWidget;
+    QTabWidget* m_mainTabs = nullptr;
     QMenuBar* m_menuBar;
 
 	///////////////////////////////

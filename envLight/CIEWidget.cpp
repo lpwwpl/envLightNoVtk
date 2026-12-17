@@ -31,48 +31,96 @@
 #include <cmath>
 
 namespace {
+/**
+ * @brief 创建Cie Enu Spin。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 parent、value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QDoubleSpinBox* 结果。
+ */
 // 功能：创建 CIE ENU 分量编辑框，统一输入范围和精度。
 QDoubleSpinBox* makeCieEnuSpin(QWidget* parent, double value)
 {
     QDoubleSpinBox* spin = new QDoubleSpinBox(parent); spin->setRange(-1.0, 1.0); spin->setDecimals(4); spin->setSingleStep(0.05); spin->setValue(value); return spin;
 }
 
+/**
+ * @brief 创建Cie Enu Row。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 parent、x、y、z；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QWidget* 结果。
+ */
 // 功能：把 E/N/U 的三个分量编辑框排成一行，便于直接阅读三维向量。
 QWidget* makeCieEnuRow(QWidget* parent, QDoubleSpinBox* x, QDoubleSpinBox* y, QDoubleSpinBox* z)
 {
     QWidget* row = new QWidget(parent); QHBoxLayout* layout = new QHBoxLayout(row); layout->setContentsMargins(0, 0, 0, 0); layout->addWidget(x); layout->addWidget(y); layout->addWidget(z); return row;
 }
 
+/**
+ * @brief 创建Viewer Camera Position Spin。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 parent、value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QDoubleSpinBox* 结果。
+ */
 // 功能：创建与 StandardSkyViewer 完全一致的 Viewer Camera 位置输入框。
 QDoubleSpinBox* makeViewerCameraPositionSpin(QWidget* parent, double value)
 {
     QDoubleSpinBox* spin = new QDoubleSpinBox(parent); spin->setRange(-1.0, 1.0); spin->setDecimals(4); spin->setSingleStep(0.05); spin->setValue(value); spin->setKeyboardTracking(false); return spin;
 }
 
+/**
+ * @brief 创建Viewer Camera Angle Spin。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 parent、minimum、maximum、value、step；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QDoubleSpinBox* 结果。
+ */
 // 功能：创建与 StandardSkyViewer 完全一致的 Viewer Camera 角度输入框。
 QDoubleSpinBox* makeViewerCameraAngleSpin(QWidget* parent, double minimum, double maximum, double value, double step)
 {
     QDoubleSpinBox* spin = new QDoubleSpinBox(parent); spin->setRange(minimum, maximum); spin->setDecimals(2); spin->setSingleStep(step); spin->setSuffix(QString::fromUtf8("°")); spin->setValue(value); spin->setKeyboardTracking(false); return spin;
 }
 
+/**
+ * @brief 由ENU方向向量计算以正北为0度、顺时针增加的方位角。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 direction；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：把世界 ENU 单位向量转换为导航方位角，0°=North、90°=East。
 double worldEnuAzimuthDeg(const QVector3D& direction)
 {
     const double azimuth = std::atan2(static_cast<double>(direction.x()), static_cast<double>(direction.y())) * 180.0 / 3.14159265358979323846; return azimuth < 0.0 ? azimuth + 360.0 : azimuth;
 }
 
+/**
+ * @brief 由ENU方向向量的Up分量计算太阳高度角。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 direction；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：把世界 ENU 单位向量转换为导航仰角，正值表示向 Up。
 double worldEnuAltitudeDeg(const QVector3D& direction)
 {
     const double z = std::max(-1.0, std::min(1.0, static_cast<double>(direction.normalized().z()))); return std::asin(z) * 180.0 / 3.14159265358979323846;
 }
 
+/**
+ * @brief 检查有效性Non Negative。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 bool validNonNegative(double value)
 {
     return std::isfinite(value)
         && value >= 0.0;
 }
 
+/**
+ * @brief 处理天空相关量Type Name。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 type；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QString 结果。
+ */
 QString skyTypeName(int type)
 {
     switch (type) {
@@ -111,6 +159,12 @@ QString skyTypeName(int type)
     }
 }
 
+/**
+ * @brief 计算CIE相关量Widget。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 parent；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
 } // namespace
 
 CIEWidget::CIEWidget(QWidget* parent)
@@ -133,6 +187,12 @@ CIEWidget::CIEWidget(QWidget* parent)
 
 CIEWidget::~CIEWidget() = default;
 
+/**
+ * @brief 设置up UI。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::setupUI()
 {
 	QWidget* central = new QWidget(this);
@@ -569,6 +629,12 @@ void CIEWidget::setupUI()
 		});
 }
 
+/**
+ * @brief 执行 on Sky Type Changed，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 index；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::onSkyTypeChanged(int index)
 {
 	const SSLib::CIESkyCoefficients coefficients = SSLib::CIEStandardSkyCoefficients(index);
@@ -591,6 +657,12 @@ void CIEWidget::onSkyTypeChanged(int index)
 	updatePerspectiveView();
 }
 
+/**
+ * @brief 执行 on Coefficient Changed，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::onCoefficientChanged()
 {
 	SSLib::CIESkyCoefficients coefficients;
@@ -608,11 +680,23 @@ void CIEWidget::onCoefficientChanged()
 	updatePerspectiveView();
 }
 
+/**
+ * @brief 执行 on Render Timeout，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::onRenderTimeout()
 {
     onCoefficientChanged();
 }
 
+/**
+ * @brief 执行 on Load EPW，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::onLoadEPW()
 {
 	const QString path = QFileDialog::getOpenFileName(this, tr("打开 EPW 文件"), QString(), tr("EPW 文件 (*.epw)"));
@@ -666,6 +750,12 @@ void CIEWidget::onLoadEPW()
 	applyEpwRecord(document, document.records.first());
 }
 
+/**
+ * @brief 执行 event Filter，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 watched、event；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 bool CIEWidget::eventFilter(QObject* watched, QEvent* event)
 {
     if (watched == m_timeSlider && event->type() == QEvent::Wheel && m_timeSlider && m_timeSlider->isEnabled())
@@ -686,6 +776,12 @@ bool CIEWidget::eventFilter(QObject* watched, QEvent* event)
     return QMainWindow::eventFilter(watched, event);
 }
 
+/**
+ * @brief 执行 on Slider Time，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::onSliderTime(
     int value)
 {
@@ -699,6 +795,12 @@ void CIEWidget::onSliderTime(
     applyEpwRecord(        m_epwDocument,        record);
 }
 
+/**
+ * @brief 应用Epw Record。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 document、record；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::applyEpwRecord(const EpwDocument& document, const EpwRecord& record)
 {
 	const double midpoint = epwMidpointHour(
@@ -747,6 +849,12 @@ void CIEWidget::applyEpwRecord(const EpwDocument& document, const EpwRecord& rec
 	updatePerspectiveView();
 }
 
+/**
+ * @brief 把EPW区间结束时刻换算成该记录代表的时间中点。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 参数 hour、minute、recordsPerHour；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double CIEWidget::epwMidpointHour(
 	int hour,
 	int minute,
@@ -759,6 +867,12 @@ double CIEWidget::epwMidpointHour(
 	return endHour - intervalHours * 0.5;
 }
 
+/**
+ * @brief 获取当前Sun Direction。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 QVector3D CIEWidget::currentSunDirection() const
 {
 	const SSLib::Vec3f sun =
@@ -785,6 +899,12 @@ QVector3D CIEWidget::currentSunDirection() const
 	return direction.normalized();
 }
 
+/**
+ * @brief 获取当前Perspective Parameters。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 SkyPerspectiveParameters 结果。
+ */
 SkyPerspectiveParameters CIEWidget::currentPerspectiveParameters() const
 {
 	SkyPerspectiveParameters parameters;
@@ -864,6 +984,12 @@ SkyPerspectiveParameters CIEWidget::currentPerspectiveParameters() const
 	return parameters;
 }
 
+/**
+ * @brief 更新Perspective View。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::updatePerspectiveView()
 {
     if (!m_perspectiveWidget)
@@ -924,6 +1050,12 @@ void CIEWidget::updatePerspectiveView()
     }
 }
 
+/**
+ * @brief 更新Scale Inputs From Current Record。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::updateScaleInputsFromCurrentRecord()
 {
 	const SkyAbsoluteScaleMode mode = static_cast<SkyAbsoluteScaleMode>(m_scaleModeCombo->currentData().toInt());
@@ -960,6 +1092,12 @@ void CIEWidget::updateScaleInputsFromCurrentRecord()
 	}
 }
 
+/**
+ * @brief 执行 selected Weather State，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 WeatherVisualState 结果。
+ */
 WeatherVisualState CIEWidget::selectedWeatherState() const
 {
     const int mode = m_weatherModeCombo->currentData().toInt();
@@ -1009,6 +1147,12 @@ WeatherVisualState CIEWidget::selectedWeatherState() const
     return state;
 }
 
+/**
+ * @brief 更新Weather Inputs From Current Record。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::updateWeatherInputsFromCurrentRecord()
 {
     if (!m_weatherStatusLabel)
@@ -1022,6 +1166,12 @@ void CIEWidget::updateWeatherInputsFromCurrentRecord()
     }
 }
 
+/**
+ * @brief 执行 on Weather Mode Changed，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::onWeatherModeChanged()
 {
     const bool manual = m_weatherModeCombo->currentData().toInt() > 0;
@@ -1030,18 +1180,36 @@ void CIEWidget::onWeatherModeChanged()
     updatePerspectiveView();
 }
 
+/**
+ * @brief 执行 on Perspective Controls Changed，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::onPerspectiveControlsChanged()
 {
     updatePerspectiveView();
 }
 
 
+/**
+ * @brief 执行 on Sensor Geometry Changed，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::onSensorGeometryChanged()
 {
     updateSensorGeometryUi();
     updatePerspectiveView();
 }
 
+/**
+ * @brief 执行 on Sensor Fov Changed，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::onSensorFovChanged()
 {
     const bool focalMode = m_sensorObserverTypeCombo && m_sensorObserverTypeCombo->currentData().toInt() == 0;
@@ -1059,6 +1227,12 @@ void CIEWidget::onSensorFovChanged()
     updatePerspectiveView();
 }
 
+/**
+ * @brief 更新Sensor Geometry Ui。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::updateSensorGeometryUi()
 {
     if (!m_sensorObserverTypeCombo) return;
@@ -1085,12 +1259,24 @@ void CIEWidget::updateSensorGeometryUi()
     }
 }
 
+/**
+ * @brief 执行 on Scale Mode Changed，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::onScaleModeChanged()
 {
     updateScaleInputsFromCurrentRecord();
     updatePerspectiveView();
 }
 
+/**
+ * @brief 执行 on Aim At Sun，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：与 Standard Sky 的 Aim at Sun 一致，切换到 ENU 导航相机并把视线中心对准当前太阳。
 void CIEWidget::onAimAtSun()
 {
@@ -1102,12 +1288,24 @@ void CIEWidget::onAimAtSun()
     m_localCameraCheck->setChecked(false); m_cameraAzimuthSpin->setValue(worldEnuAzimuthDeg(sun)); m_cameraAltitudeSpin->setValue(std::max(-89.0, std::min(89.0, worldEnuAltitudeDeg(sun)))); m_cameraRollSpin->setValue(0.0); updatePerspectiveView();
 }
 
+/**
+ * @brief 执行 on Reset Camera，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：与 Standard Sky 的 Reset Camera 一致，只恢复相机位置、姿态和 FOV，不强制改变 Local Camera 模式。
 void CIEWidget::onResetCamera()
 {
     m_cameraXcSpin->setValue(0.0); m_cameraYcSpin->setValue(0.0); m_cameraZcSpin->setValue(0.0); m_cameraAzimuthSpin->setValue(0.0); m_cameraAltitudeSpin->setValue(20.0); m_cameraRollSpin->setValue(0.0); m_cameraHfovSpin->setValue(90.0); m_cameraFovSpin->setValue(60.0); updatePerspectiveView();
 }
 
+/**
+ * @brief 执行 on Export Perspective，用于EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @details 所属模块：EPW记录应用、太阳方向计算、CIE天空参数和界面同步。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void CIEWidget::onExportPerspective()
 {
     const QString path =

@@ -20,6 +20,17 @@ class QRectF;
 // 每个单元保存自身立体角 dΩ、CIE 相对亮度 Lrel，以及经过 DHI 标定后对
 // 水平散射辐照度的贡献。这样极坐标图既能展示方向分布，也能核对半球积分。
 // ================================================================
+
+struct SkyCellSample {
+    int index = -1;
+    double azimuthMinDeg = 0.0;
+    double azimuthMaxDeg = 0.0;
+    double altitudeMinDeg = 0.0;
+    double altitudeMaxDeg = 0.0;
+    double solidAngle = 0.0;
+    double value = 0.0;
+};
+
 struct SkyCell {
     double altitudeMin = 0.0;
     double altitudeMax = 0.0;
@@ -75,6 +86,15 @@ public:
 
     // 功能：返回当前高度带数量。
     int bandCount() const;
+
+    /** 查询给定方位角/高度角所在的天空 cell，以及该 cell 对水平 DHI 的贡献值。 */
+    bool sampleCell(double azimuthDeg, double altitudeDeg, SkyCellSample& sample) const;
+
+    /** 在极坐标图上显示或更新一个查询位置标记。 */
+    void setQueryMarker(double azimuthDeg, double altitudeDeg);
+
+    /** 清除极坐标图上的查询位置标记。 */
+    void clearQueryMarker();
 
 protected:
     // 功能：绘制天空单元、网格、方位刻度、太阳和色标。
@@ -145,6 +165,10 @@ private:
     int m_bandCount = 18;
     double m_minValue = 0.0;
     double m_maxValue = 1.0;
+
+    bool m_queryMarkerVisible = false;
+    double m_queryAzimuthDeg = 0.0;
+    double m_queryAltitudeDeg = 0.0;
 };
 
 #endif // SKYPOLARWIDGET_H

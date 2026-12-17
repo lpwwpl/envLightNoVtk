@@ -24,30 +24,60 @@ struct HeatMapStop {
     QColor color;
 };
 
+/**
+ * @brief 执行 degrees To Radians，用于天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 degrees；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：把角度从度转换为弧度。
 double degreesToRadians(double degrees)
 {
     return degrees * kPi / 180.0;
 }
 
+/**
+ * @brief 限制数值范围Value。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 value、minimum、maximum；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：把数值限制到给定闭区间。
 double clampValue(double value, double minimum, double maximum)
 {
     return std::max(minimum, std::min(value, maximum));
 }
 
+/**
+ * @brief 转换Sun Sky Vector。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 vector；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 SSLib::Vec3f 结果。
+ */
 // 功能：把 QVector3D 转换成 SunSky 使用的三维向量类型。
 SSLib::Vec3f toSunSkyVector(const QVector3D& vector)
 {
     return SSLib::Vec3f(vector.x(), vector.y(), vector.z());
 }
 
+/**
+ * @brief 转换Qt Vector。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 vector；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 // 功能：把 SunSky 使用的三维向量转换成 QVector3D。
 QVector3D toQtVector(const SSLib::Vec3f& vector)
 {
     return QVector3D(vector[0], vector[1], vector[2]);
 }
 
+/**
+ * @brief 规范化角度/周期值Longitude。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 longitude；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：把经度规范到 [-180, 180) 区间，避免跨日期线时数值持续累积。
 double wrapLongitude(double longitude)
 {
@@ -62,6 +92,12 @@ double wrapLongitude(double longitude)
     return wrapped - 180.0;
 }
 
+/**
+ * @brief 处理天空相关量Polar Widget。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 parent；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
 } // namespace
 
 // 功能：创建天空极坐标图并建立默认半球离散网格。
@@ -72,12 +108,24 @@ SkyPolarWidget::SkyPolarWidget(QWidget* parent) : QWidget(parent)
     rebuildSkyValues();
 }
 
+/**
+ * @brief 执行 minimum Size Hint，用于天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QSize 结果。
+ */
 // 功能：返回控件建议的最小尺寸。
 QSize SkyPolarWidget::minimumSizeHint() const
 {
     return QSize(600, 600);
 }
 
+/**
+ * @brief 设置Subdivision Angle。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 angleDegrees；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：设置高度方向的目标分割角度并重新构建近似等立体角网格。
 void SkyPolarWidget::setSubdivisionAngle(double angleDegrees)
 {
@@ -95,6 +143,12 @@ void SkyPolarWidget::setSubdivisionAngle(double angleDegrees)
     update();
 }
 
+/**
+ * @brief 设置Cie Sky Type。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 type；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：设置 0~14 的 CIE 标准天空类型。
 void SkyPolarWidget::setCieSkyType(int type)
 {
@@ -109,6 +163,12 @@ void SkyPolarWidget::setCieSkyType(int type)
     update();
 }
 
+/**
+ * @brief 设置Custom Coefficients。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 coefficients；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：切换为自定义 CIE 系数并重新计算天空分布。
 void SkyPolarWidget::setCustomCoefficients(const SSLib::CIESkyCoefficients& coefficients)
 {
@@ -118,6 +178,12 @@ void SkyPolarWidget::setCustomCoefficients(const SSLib::CIESkyCoefficients& coef
     update();
 }
 
+/**
+ * @brief 设置Diffuse Horizontal Irradiance。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 dhi；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：设置水平散射辐照度 DHI，单位 W/m²。
 void SkyPolarWidget::setDiffuseHorizontalIrradiance(double dhi)
 {
@@ -134,6 +200,12 @@ void SkyPolarWidget::setDiffuseHorizontalIrradiance(double dhi)
     update();
 }
 
+/**
+ * @brief 设置Sun Direction。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 direction；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：直接设置 ENU 中的太阳单位方向。
 void SkyPolarWidget::setSunDirection(const QVector3D& direction)
 {
@@ -146,6 +218,12 @@ void SkyPolarWidget::setSunDirection(const QVector3D& direction)
     update();
 }
 
+/**
+ * @brief 设置Location。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 latitude、longitude、timeZone；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：设置太阳轨迹计算使用的纬度、经度和时区。
 void SkyPolarWidget::setLocation(double latitude, double longitude, double timeZone)
 {
@@ -159,6 +237,12 @@ void SkyPolarWidget::setLocation(double latitude, double longitude, double timeZ
     setDateTime(m_date, m_decimalHour);
 }
 
+/**
+ * @brief 设置Date Time。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 date、decimalHour；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：设置日期与当地小数小时，并据此刷新太阳方向。
 void SkyPolarWidget::setDateTime(const QDate& date, double decimalHour)
 {
@@ -180,6 +264,12 @@ void SkyPolarWidget::setDateTime(const QDate& date, double decimalHour)
     update();
 }
 
+/**
+ * @brief 设置Show Segment Outlines。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 enabled；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：控制天空离散单元边界是否显示。
 void SkyPolarWidget::setShowSegmentOutlines(bool enabled)
 {
@@ -191,6 +281,12 @@ void SkyPolarWidget::setShowSegmentOutlines(bool enabled)
     update();
 }
 
+/**
+ * @brief 设置Show Sun Paths。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 enabled；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：控制全年太阳轨迹辅助线是否显示。
 void SkyPolarWidget::setShowSunPaths(bool enabled)
 {
@@ -202,18 +298,92 @@ void SkyPolarWidget::setShowSunPaths(bool enabled)
     update();
 }
 
+/**
+ * @brief 执行 segment Count，用于天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 int 结果。
+ */
 // 功能：返回当前天空离散单元数量。
 int SkyPolarWidget::segmentCount() const
 {
     return m_cells.size();
 }
 
+/**
+ * @brief 执行 band Count，用于天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 int 结果。
+ */
 // 功能：返回当前高度带数量。
 int SkyPolarWidget::bandCount() const
 {
     return m_bandCount;
 }
 
+/** 查询指定天空方向落入的 cell。方位角定义为北 0°、东 90°，高度角范围为 0°~90°。 */
+bool SkyPolarWidget::sampleCell(double azimuthDeg, double altitudeDeg, SkyCellSample& sample) const
+{
+    if (!std::isfinite(azimuthDeg) || !std::isfinite(altitudeDeg) || altitudeDeg < 0.0 || altitudeDeg > 90.0) return false;
+
+    double azimuth = std::fmod(degreesToRadians(azimuthDeg), 2.0 * kPi);
+    if (azimuth < 0.0) azimuth += 2.0 * kPi;
+    const double altitude = degreesToRadians(altitudeDeg);
+
+    for (int index = 0; index < m_cells.size(); ++index) {
+        const SkyCell& cell = m_cells[index];
+        const bool altitudeInside = altitude >= cell.altitudeMin - 1.0e-12 && altitude <= cell.altitudeMax + 1.0e-12;
+        if (!altitudeInside) continue;
+
+        const double center = 0.5 * (cell.azimuthMin + cell.azimuthMax);
+        const double halfWidth = 0.5 * (cell.azimuthMax - cell.azimuthMin) + 1.0e-12;
+        double difference = std::fmod(azimuth - center + kPi, 2.0 * kPi);
+        if (difference < 0.0) difference += 2.0 * kPi;
+        difference -= kPi;
+        if (std::abs(difference) > halfWidth) continue;
+
+        sample.index = index;
+        sample.azimuthMinDeg = cell.azimuthMin * 180.0 / kPi;
+        sample.azimuthMaxDeg = cell.azimuthMax * 180.0 / kPi;
+        while (sample.azimuthMinDeg < 0.0) sample.azimuthMinDeg += 360.0;
+        while (sample.azimuthMinDeg >= 360.0) sample.azimuthMinDeg -= 360.0;
+        while (sample.azimuthMaxDeg < 0.0) sample.azimuthMaxDeg += 360.0;
+        while (sample.azimuthMaxDeg >= 360.0) sample.azimuthMaxDeg -= 360.0;
+        sample.altitudeMinDeg = cell.altitudeMin * 180.0 / kPi;
+        sample.altitudeMaxDeg = cell.altitudeMax * 180.0 / kPi;
+        sample.solidAngle = cell.solidAngle;
+        sample.value = cell.displayValue;
+        return true;
+    }
+
+    return false;
+}
+
+/** 设置查询标记；标记只影响绘图，不参与天空积分。 */
+void SkyPolarWidget::setQueryMarker(double azimuthDeg, double altitudeDeg)
+{
+    if (!std::isfinite(azimuthDeg) || !std::isfinite(altitudeDeg)) return;
+    m_queryAzimuthDeg = azimuthDeg;
+    m_queryAltitudeDeg = clampValue(altitudeDeg, 0.0, 90.0);
+    m_queryMarkerVisible = true;
+    update();
+}
+
+/** 清除查询标记。 */
+void SkyPolarWidget::clearQueryMarker()
+{
+    if (!m_queryMarkerVisible) return;
+    m_queryMarkerVisible = false;
+    update();
+}
+
+/**
+ * @brief 按目标角分辨率和近似等立体角原则重新划分天空cell。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：按照目标角度重建半球离散单元。
 //
 // 球面不能按普通二维面积均匀切分。高度带 [h1,h2] 的立体角为
@@ -256,6 +426,12 @@ void SkyPolarWidget::rebuildSubdivision()
     }
 }
 
+/**
+ * @brief 计算天空cell代表点对应的ENU单位方向。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 cell；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 // 功能：计算单元中心对应的 ENU 单位方向。
 // 使用平均 sin(altitude) 选代表方向，比直接取高度角算术平均更符合球面面积权重。
 QVector3D SkyPolarWidget::cellCenterDirection(const SkyCell& cell) const
@@ -268,6 +444,12 @@ QVector3D SkyPolarWidget::cellCenterDirection(const SkyCell& cell) const
     return QVector3D(static_cast<float>(cosAltitude * std::sin(azimuth)), static_cast<float>(cosAltitude * std::cos(azimuth)), static_cast<float>(std::sin(altitude)));
 }
 
+/**
+ * @brief 用CIE天空相对分布和DHI标定每个天空cell的辐照贡献。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：计算各单元相对亮度，并按 DHI 完成绝对标定。
 //
 // CIEStandardSky/CIECustomSky 返回的是相对亮度 Lrel(P)：
@@ -338,6 +520,12 @@ void SkyPolarWidget::rebuildSkyValues()
     }
 }
 
+/**
+ * @brief 执行 project Direction，用于天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 direction、center、radius；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QPointF 结果。
+ */
 // 功能：把上半球方向投影为极坐标图中的二维点。
 QPointF SkyPolarWidget::projectDirection(const QVector3D& direction, const QPointF& center, double radius) const
 {
@@ -354,6 +542,12 @@ QPointF SkyPolarWidget::projectDirection(const QVector3D& direction, const QPoin
     return QPointF(center.x() + radialDistance * std::sin(azimuth), center.y() - radialDistance * std::cos(azimuth));
 }
 
+/**
+ * @brief 把球面天空cell边界投影为Polar图上的扇环路径。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 cell、center、radius；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QPainterPath 结果。
+ */
 // 功能：创建一个天空离散单元的二维扇环路径。
 QPainterPath SkyPolarWidget::createCellPath(const SkyCell& cell, const QPointF& center, double radius) const
 {
@@ -383,6 +577,12 @@ QPainterPath SkyPolarWidget::createCellPath(const SkyCell& cell, const QPointF& 
     return path;
 }
 
+/**
+ * @brief 执行 heat Map Color，用于天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 normalized；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QColor 结果。
+ */
 // 功能：把 0~1 归一化数值映射成热力图颜色。
 QColor SkyPolarWidget::heatMapColor(double normalized) const
 {
@@ -413,6 +613,12 @@ QColor SkyPolarWidget::heatMapColor(double normalized) const
     return kStops.back().color;
 }
 
+/**
+ * @brief 绘制Event。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：绘制天空单元、网格、方位刻度、太阳和色标。
 void SkyPolarWidget::paintEvent(QPaintEvent* event)
 {
@@ -436,9 +642,32 @@ void SkyPolarWidget::paintEvent(QPaintEvent* event)
     drawGrid(painter, skyRect);
     drawAzimuthTicks(painter, skyRect);
     drawSun(painter, skyRect);
+
+    if (m_queryMarkerVisible) {
+        const double azimuth = degreesToRadians(m_queryAzimuthDeg);
+        const double altitude = degreesToRadians(m_queryAltitudeDeg);
+        const double cosAltitude = std::cos(altitude);
+        const QVector3D direction(static_cast<float>(cosAltitude * std::sin(azimuth)), static_cast<float>(cosAltitude * std::cos(azimuth)), static_cast<float>(std::sin(altitude)));
+        const QPointF point = projectDirection(direction, skyRect.center(), skyRect.width() * 0.5);
+        painter.save();
+        painter.setPen(QPen(QColor(255, 255, 255), 3.0));
+        painter.setBrush(QColor(220, 20, 60));
+        painter.drawEllipse(point, 7.0, 7.0);
+        painter.setPen(QPen(QColor(20, 20, 20), 1.5));
+        painter.drawLine(QPointF(point.x() - 11.0, point.y()), QPointF(point.x() + 11.0, point.y()));
+        painter.drawLine(QPointF(point.x(), point.y() - 11.0), QPointF(point.x(), point.y() + 11.0));
+        painter.restore();
+    }
+
     drawColorBar(painter, skyRect);
 }
 
+/**
+ * @brief 绘制Sky Cells。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 painter、skyRect；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：绘制按绝对辐照度贡献着色的天空离散单元。
 void SkyPolarWidget::drawSkyCells(QPainter& painter, const QRectF& skyRect)
 {
@@ -456,6 +685,12 @@ void SkyPolarWidget::drawSkyCells(QPainter& painter, const QRectF& skyRect)
     }
 }
 
+/**
+ * @brief 绘制Grid。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 painter、skyRect；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：绘制高度圈和南北/东西参考线。
 void SkyPolarWidget::drawGrid(QPainter& painter, const QRectF& skyRect)
 {
@@ -479,6 +714,12 @@ void SkyPolarWidget::drawGrid(QPainter& painter, const QRectF& skyRect)
     painter.restore();
 }
 
+/**
+ * @brief 绘制Azimuth Ticks。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 painter、skyRect；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：绘制 0~360° 方位刻度及 N/E/S/W 标识。
 void SkyPolarWidget::drawAzimuthTicks(QPainter& painter, const QRectF& skyRect)
 {
@@ -520,6 +761,12 @@ void SkyPolarWidget::drawAzimuthTicks(QPainter& painter, const QRectF& skyRect)
     painter.restore();
 }
 
+/**
+ * @brief 绘制Sun。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 painter、skyRect；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：绘制当前太阳位置。
 void SkyPolarWidget::drawSun(QPainter& painter, const QRectF& skyRect)
 {
@@ -536,6 +783,12 @@ void SkyPolarWidget::drawSun(QPainter& painter, const QRectF& skyRect)
     painter.restore();
 }
 
+/**
+ * @brief 绘制每月典型日太阳轨迹和固定时刻的全年轨迹。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 painter、skyRect；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：绘制每月典型日轨迹与整年小时线。
 void SkyPolarWidget::drawSunPaths(QPainter& painter, const QRectF& skyRect)
 {
@@ -609,6 +862,12 @@ void SkyPolarWidget::drawSunPaths(QPainter& painter, const QRectF& skyRect)
     painter.restore();
 }
 
+/**
+ * @brief 绘制Color Bar。
+ * @details 所属模块：天空cell离散、DHI归一化、太阳轨迹和Polar图绘制。
+ * @param 参数 painter、skyRect；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：绘制天空单元辐照度贡献色标。
 void SkyPolarWidget::drawColorBar(QPainter& painter, const QRectF& skyRect)
 {

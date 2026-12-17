@@ -1,5 +1,6 @@
 #include "MainWindow.h"
 #include "StandardSkyViewer.h"
+#include "EpwTestDialog.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFormLayout>
@@ -15,12 +16,19 @@
 #include <QMenuBar>
 #include <QMenu>
 #include <QAction>
+#include <QTabWidget>
 
 #define M_PI 3.14159265358979323846
 
 // ================================================================
 // 生成环境光全景图（带 Reinhard 色调映射和曝光控制）
 // ================================================================
+/**
+ * @brief 生成Environment Panorama。
+ * @details 所属模块：主窗口控件组织、文件操作和各查看器入口。
+ * @param 参数 model、width、height、exposure；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 Image 结果。
+ */
 Image generateEnvironmentPanorama(const EnvironmentLight& model,
     int width, int height,
     double exposure) {
@@ -49,6 +57,12 @@ Image generateEnvironmentPanorama(const EnvironmentLight& model,
         }
     }
     return img;
+/**
+ * @brief 执行 Main Window，用于主窗口控件组织、文件操作和各查看器入口。
+ * @details 所属模块：主窗口控件组织、文件操作和各查看器入口。
+ * @param 参数 false；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
 }
 
 MainWindow::MainWindow(QWidget* parent)
@@ -59,21 +73,50 @@ MainWindow::MainWindow(QWidget* parent)
     setupConnections();
 }
 
+/**
+ * @brief 执行 析构 MainWindow，用于主窗口控件组织、文件操作和各查看器入口。
+ * @details 所属模块：主窗口控件组织、文件操作和各查看器入口。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 MainWindow:: 结果。
+ */
 MainWindow::~MainWindow() {}
 
+/**
+ * @brief 显示Sky Viewer。
+ * @details 所属模块：主窗口控件组织、文件操作和各查看器入口。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void MainWindow::showSkyViewer() {
-    // 每次创建新的 MainWidget 窗口并显示
     CIEWidget* viewer = new CIEWidget();
-    viewer->setAttribute(Qt::WA_DeleteOnClose); // 关闭时自动删除
+    viewer->setAttribute(Qt::WA_DeleteOnClose);
     viewer->show();
 }
 
+/**
+ * @brief 显示Standard Sky Viewer。
+ * @details 所属模块：主窗口控件组织、文件操作和各查看器入口。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void MainWindow::showStandardSkyViewer() {
     StandardSkyViewer* viewer = new StandardSkyViewer();
     viewer->setAttribute(Qt::WA_DeleteOnClose);
     viewer->show();
 }
 
+/** 打开 EPW Test 对话框，用于检查逐行 EPW 字段、天空 cell 光强分布和指定方向的 cell 值。 */
+void MainWindow::showEpwTest() {
+    EpwTestDialog dialog(this);
+    dialog.exec();
+}
+
+/**
+ * @brief 创建Menu。
+ * @details 所属模块：主窗口控件组织、文件操作和各查看器入口。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void MainWindow::createMenu() {
     // 创建菜单栏
     m_menuBar = this->menuBar();
@@ -88,15 +131,28 @@ void MainWindow::createMenu() {
     QAction* standardSkyAction = new QAction("CIE Standard General Sky", this);
     viewMenu->addAction(standardSkyAction);
 
+    viewMenu->addSeparator();
+    QAction* epwTestAction = new QAction("EPW Test", this);
+    viewMenu->addAction(epwTestAction);
+
     // 连接信号
     connect(skyAction, &QAction::triggered, this, &MainWindow::showSkyViewer);
     connect(standardSkyAction, &QAction::triggered, this, &MainWindow::showStandardSkyViewer);
+    connect(epwTestAction, &QAction::triggered, this, &MainWindow::showEpwTest);
 }
 
+/**
+ * @brief 设置up UI。
+ * @details 所属模块：主窗口控件组织、文件操作和各查看器入口。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void MainWindow::setupUI() {
-    QWidget* central = new QWidget(this);
-    setCentralWidget(central);
-    QHBoxLayout* mainLayout = new QHBoxLayout(central);
+    m_mainTabs = new QTabWidget(this);
+    setCentralWidget(m_mainTabs);
+
+    QWidget* panoramaPage = new QWidget(m_mainTabs);
+    QHBoxLayout* mainLayout = new QHBoxLayout(panoramaPage);
     // ---------- 左侧面板 ----------
     QWidget* leftPanel = new QWidget(this);
     QVBoxLayout* leftLayout = new QVBoxLayout(leftPanel);
@@ -250,18 +306,14 @@ void MainWindow::setupUI() {
     // ---------- 右侧显示区域 ----------
     QVBoxLayout* rightLayout = new QVBoxLayout;
 
-    m_openGLWidget = new OpenGLSceneWidget(this);
-    m_openGLWidget->setFixedSize(600, 300);
-    rightLayout->addWidget(m_openGLWidget);
-
-    m_panoramaLabel = new PanoramaLabel(this);
+    m_panoramaLabel = new PanoramaLabel(panoramaPage);
     //m_panoramaLabel->setNorthDirectionDegrees(m_northPanoramaSpin->value());
     m_panoramaLabel->setAlignment(Qt::AlignCenter);
     m_panoramaLabel->setFixedSize(600, 300);
     m_panoramaLabel->setText("未加载全景图");
     rightLayout->addWidget(m_panoramaLabel);
 
-    m_perspectiveLabel = new QLabel(this);
+    m_perspectiveLabel = new QLabel(panoramaPage);
     m_perspectiveLabel->setAlignment(Qt::AlignCenter);
     m_perspectiveLabel->setFixedSize(600, 300);
     m_perspectiveLabel->setStyleSheet("border: 1px solid gray; background-color: #2a2a2a;");
@@ -270,12 +322,27 @@ void MainWindow::setupUI() {
 
     mainLayout->addLayout(rightLayout, 2);
 
-    connect(m_openGLWidget, &OpenGLSceneWidget::perspectiveViewReady,
-        this, &MainWindow::onPerspectiveViewReady);
+    QWidget* scenePage = new QWidget(m_mainTabs);
+    QVBoxLayout* sceneLayout = new QVBoxLayout(scenePage);
+    sceneLayout->setContentsMargins(6, 6, 6, 6);
+    m_openGLWidget = new OpenGLSceneWidget(scenePage);
+    m_openGLWidget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    sceneLayout->addWidget(m_openGLWidget);
+
+    m_mainTabs->addTab(panoramaPage, tr("Panorama"));
+    m_mainTabs->addTab(scenePage, tr("3D 视图"));
+
+    connect(m_openGLWidget, &OpenGLSceneWidget::perspectiveViewReady, this, &MainWindow::onPerspectiveViewReady);
 
     //onModelChanged(0);
 }
 
+/**
+ * @brief 设置up Connections。
+ * @details 所属模块：主窗口控件组织、文件操作和各查看器入口。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void MainWindow::setupConnections() {
     connect(m_loadBtn, &QPushButton::clicked, this, &MainWindow::onLoadImage);
     connect(m_cxSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &MainWindow::onUpdateParameters);
@@ -355,6 +422,12 @@ void MainWindow::setupConnections() {
     //    this, &MainWindow::onGenerateEnvironment);
 }
 
+/**
+ * @brief 执行 on Load Image，用于主窗口控件组织、文件操作和各查看器入口。
+ * @details 所属模块：主窗口控件组织、文件操作和各查看器入口。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void MainWindow::onLoadImage() {
     QString fileName = QFileDialog::getOpenFileName(this, "打开全景图", "",
         "图像文件 (*.jpg *.jpeg *.png *.bmp *.tga *.exr *.hdr);;所有文件 (*.*)");
@@ -384,6 +457,12 @@ void MainWindow::onLoadImage() {
         .arg(img.width).arg(img.height));
 }
 
+/**
+ * @brief 执行 on Update Parameters，用于主窗口控件组织、文件操作和各查看器入口。
+ * @details 所属模块：主窗口控件组织、文件操作和各查看器入口。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void MainWindow::onUpdateParameters() {
     if (!m_hasPanorama) return;
     double cx = m_cxSpin->value();
@@ -464,12 +543,24 @@ void MainWindow::onUpdateParameters() {
 		localCamera);
 }
 
+/**
+ * @brief 执行 on Perspective View Ready，用于主窗口控件组织、文件操作和各查看器入口。
+ * @details 所属模块：主窗口控件组织、文件操作和各查看器入口。
+ * @param 参数 img；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void MainWindow::onPerspectiveViewReady(const QImage& img) {
     QPixmap pix = QPixmap::fromImage(img);
     pix = pix.scaled(m_perspectiveLabel->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation);
     m_perspectiveLabel->setPixmap(pix);
 }
 
+/**
+ * @brief 更新Panorama Basis。
+ * @details 所属模块：主窗口控件组织、文件操作和各查看器入口。
+ * @param 参数 editedAxis；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void MainWindow::updatePanoramaBasis(
 	PanoAxis editedAxis)
 {

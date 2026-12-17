@@ -55,6 +55,12 @@ struct RayContext {
     bool flipVertical = false;
 };
 
+/**
+ * @brief 归一化3。
+ * @details 所属模块：相机姿态、ENU坐标和旋转矩阵变换。
+ * @param 参数 v；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 inline bool normalize3(double v[3]) {
     const double len = std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
     if (len < 1e-12) return false;
@@ -64,6 +70,12 @@ inline bool normalize3(double v[3]) {
     return true;
 }
 
+/**
+ * @brief 执行 multiply3x3，用于相机姿态、ENU坐标和旋转矩阵变换。
+ * @details 所属模块：相机姿态、ENU坐标和旋转矩阵变换。
+ * @param 参数 A、B、C；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 inline void multiply3x3(const double A[3][3], const double B[3][3], double C[3][3]) {
     for (int r = 0; r < 3; ++r) {
         for (int c = 0; c < 3; ++c) {
@@ -74,12 +86,24 @@ inline void multiply3x3(const double A[3][3], const double B[3][3], double C[3][
     }
 }
 
+/**
+ * @brief 执行 multiply Mat Vec，用于相机姿态、ENU坐标和旋转矩阵变换。
+ * @details 所属模块：相机姿态、ENU坐标和旋转矩阵变换。
+ * @param 参数 R、v、out；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 inline void multiplyMatVec(const double R[3][3], const double v[3], double out[3]) {
     out[0] = R[0][0] * v[0] + R[0][1] * v[1] + R[0][2] * v[2];
     out[1] = R[1][0] * v[0] + R[1][1] * v[1] + R[1][2] * v[2];
     out[2] = R[2][0] * v[0] + R[2][1] * v[1] + R[2][2] * v[2];
 }
 
+/**
+ * @brief 构建Camera Euler Rotation。
+ * @details 所属模块：相机姿态、ENU坐标和旋转矩阵变换。
+ * @param 参数 yawDeg、pitchDeg、rollDeg、R；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // Historical UI Euler rotation.  This is deliberately NOT replaced by an ENU
 // navigation yaw/elevation model.
 inline void buildCameraEulerRotation(
@@ -112,6 +136,12 @@ inline void buildCameraEulerRotation(
     R[2][2] = cp * cr;
 }
 
+/**
+ * @brief 构建Camera Basis To ENU。
+ * @details 所属模块：相机姿态、ENU坐标和旋转矩阵变换。
+ * @param 参数 M；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 inline void buildCameraBasisToENU(double M[3][3]) {
     // Xenu = Zcamera
     // Yenu = Xcamera
@@ -121,6 +151,12 @@ inline void buildCameraBasisToENU(double M[3][3]) {
     M[2][0] = 0.0; M[2][1] = 1.0; M[2][2] = 0.0;
 }
 
+/**
+ * @brief 构建Camera To ENURotation。
+ * @details 所属模块：相机姿态、ENU坐标和旋转矩阵变换。
+ * @param 参数 yawDeg、pitchDeg、rollDeg、outR；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 inline void buildCameraToENURotation(
     double yawDeg,
     double pitchDeg,
@@ -137,6 +173,12 @@ inline void buildCameraToENURotation(
     multiply3x3(basis, eulerR, outR);
 }
 
+/**
+ * @brief 执行 local Position To ENU，用于相机姿态、ENU坐标和旋转矩阵变换。
+ * @details 所属模块：相机姿态、ENU坐标和旋转矩阵变换。
+ * @param 参数 cameraToENU、cameraX、cameraY、cameraZ、originENU；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 inline void localPositionToENU(
     const double cameraToENU[3][3],
     double cameraX,
@@ -148,6 +190,12 @@ inline void localPositionToENU(
     multiplyMatVec(cameraToENU, local, originENU);
 }
 
+/**
+ * @brief 构建Navigation Camera To ENU。
+ * @details 所属模块：相机姿态、ENU坐标和旋转矩阵变换。
+ * @param 参数 yawDeg、pitchDeg、rollDeg、R；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 inline void buildNavigationCameraToENU(
     double yawDeg,
     double pitchDeg,
@@ -208,6 +256,12 @@ inline void buildNavigationCameraToENU(
     R[2][2] = forward[2];
 }
 
+/**
+ * @brief 构建Ray Context。
+ * @details 所属模块：相机姿态、ENU坐标和旋转矩阵变换。
+ * @param 参数 cameraX、cameraY、cameraZ、yawDeg、pitchDeg、rollDeg；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 inline bool buildRayContext(
     double cameraX,
     double cameraY,
@@ -257,6 +311,12 @@ inline bool buildRayContext(
     return true;
 }
 
+/**
+ * @brief 执行 pixel To Camera Direction，用于相机姿态、ENU坐标和旋转矩阵变换。
+ * @details 所属模块：相机姿态、ENU坐标和旋转矩阵变换。
+ * @param 参数 ctx、pixelX、pixelY、dirCamera；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 inline bool pixelToCameraDirection(
     const RayContext& ctx,
     double pixelX,
@@ -271,6 +331,12 @@ inline bool pixelToCameraDirection(
     return normalize3(dirCamera);
 }
 
+/**
+ * @brief 执行 camera Direction To ENU，用于相机姿态、ENU坐标和旋转矩阵变换。
+ * @details 所属模块：相机姿态、ENU坐标和旋转矩阵变换。
+ * @param 参数 ctx、dirCamera、dirENU；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 inline bool cameraDirectionToENU(
     const RayContext& ctx,
     const double dirCamera[3],
@@ -280,6 +346,12 @@ inline bool cameraDirectionToENU(
     return normalize3(dirENU);
 }
 
+/**
+ * @brief 执行 pixel To ENUDirection，用于相机姿态、ENU坐标和旋转矩阵变换。
+ * @details 所属模块：相机姿态、ENU坐标和旋转矩阵变换。
+ * @param 参数 ctx、pixelX、pixelY、dirENU；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 inline bool pixelToENUDirection(
     const RayContext& ctx,
     double pixelX,
@@ -291,6 +363,12 @@ inline bool pixelToENUDirection(
     return cameraDirectionToENU(ctx, dirCamera, dirENU);
 }
 
+/**
+ * @brief 读取Camera Axes ENU。
+ * @details 所属模块：相机姿态、ENU坐标和旋转矩阵变换。
+ * @param 参数 ctx、xAxisENU、yAxisENU、zAxisENU；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 inline void getCameraAxesENU(
     const RayContext& ctx,
     double xAxisENU[3],

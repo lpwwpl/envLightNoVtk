@@ -20,6 +20,12 @@
 namespace {
 constexpr double kPi = 3.14159265358979323846;
 
+/**
+ * @brief 规范化角度/周期值360。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 degrees；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 inline double wrap360(double degrees)
 {
     degrees = std::fmod(degrees, 360.0);
@@ -27,6 +33,12 @@ inline double wrap360(double degrees)
     return degrees;
 }
 
+/**
+ * @brief 转换QImage。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 img；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QImage 结果。
+ */
 QImage toQImage(const Image& img)
 {
     if (img.width <= 0 || img.height <= 0)
@@ -45,6 +57,12 @@ QImage toQImage(const Image& img)
     return qimg;
 }
 
+/**
+ * @brief 执行 panorama Local To World，用于OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 east、north、up、basis；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 inline QVector3D panoramaLocalToWorld(
 	double east,
 	double north,
@@ -68,6 +86,12 @@ inline QVector3D panoramaLocalToWorld(
 			+ up * basis.up[2]));
 }
 
+/**
+ * @brief 执行 panorama East，用于OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 basis；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 inline QVector3D panoramaEast(
 	const PanoramaBasis& basis)
 {
@@ -77,6 +101,12 @@ inline QVector3D panoramaEast(
 		static_cast<float>(basis.east[2]));
 }
 
+/**
+ * @brief 执行 panorama North，用于OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 basis；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 inline QVector3D panoramaNorth(
 	const PanoramaBasis& basis)
 {
@@ -86,6 +116,12 @@ inline QVector3D panoramaNorth(
 		static_cast<float>(basis.north[2]));
 }
 
+/**
+ * @brief 执行 panorama Up，用于OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 basis；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 inline QVector3D panoramaUp(
 	const PanoramaBasis& basis)
 {
@@ -94,6 +130,12 @@ inline QVector3D panoramaUp(
 		static_cast<float>(basis.up[1]),
 		static_cast<float>(basis.up[2]));
 }
+/**
+ * @brief 打开GLScene Widget。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 VertexBuffer；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
 }
 
 OpenGLSceneWidget::OpenGLSceneWidget(QWidget* parent)
@@ -107,6 +149,12 @@ OpenGLSceneWidget::OpenGLSceneWidget(QWidget* parent)
     updateSceneGeometry();
 }
 
+/**
+ * @brief 打开penGLSceneWidget。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 OpenGLSceneWidget:: 结果。
+ */
 OpenGLSceneWidget::~OpenGLSceneWidget()
 {
     if (!context()) return;
@@ -123,6 +171,12 @@ OpenGLSceneWidget::~OpenGLSceneWidget()
     doneCurrent();
 }
 
+/**
+ * @brief 设置Panorama。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 img；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::setPanorama(const HDRImage& img)
 {
     m_panorama = img;
@@ -133,6 +187,12 @@ void OpenGLSceneWidget::setPanorama(const HDRImage& img)
     updatePerspective();
 }
 
+/**
+ * @brief 设置Camera Parameters。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 cx、cy、cz、yaw、pitch、roll；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::setCameraParameters(
     double cx, double cy, double cz,
     double yaw, double pitch, double roll,
@@ -195,6 +255,12 @@ void OpenGLSceneWidget::setCameraParameters(
     update();
 }
 
+/**
+ * @brief 初始化GL。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::initializeGL()
 {
     initializeOpenGLFunctions();
@@ -219,11 +285,23 @@ void OpenGLSceneWidget::initializeGL()
         uploadPanoramaTexture();
 }
 
+/**
+ * @brief 调整尺寸GL。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 w、h；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::resizeGL(int w, int h)
 {
     glViewport(0, 0, w, h);
 }
 
+/**
+ * @brief 绘制GL。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::paintGL()
 {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -254,10 +332,10 @@ void OpenGLSceneWidget::paintGL()
 
     drawTexturedSphere(mvp);
     drawWireSphere(mvp);
-	// �̶����� ENU
+	// ̶ ENU
     drawWorldAxes(mvp);
 
-	// ��ȫ��ͼ��ת�� ENU
+	// ȫͼת ENU
 	drawPanoramaAxes(mvp);
 
 
@@ -268,12 +346,24 @@ void OpenGLSceneWidget::paintGL()
     paintAxisLabels(mvp);
 }
 
+/**
+ * @brief 处理鼠标Press Event。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::mousePressEvent(QMouseEvent* event)
 {
     m_lastMouse = event->pos();
     QOpenGLWidget::mousePressEvent(event);
 }
 
+/**
+ * @brief 处理鼠标Move Event。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::mouseMoveEvent(QMouseEvent* event)
 {
     const QPoint delta = event->pos() - m_lastMouse;
@@ -289,6 +379,12 @@ void OpenGLSceneWidget::mouseMoveEvent(QMouseEvent* event)
     QOpenGLWidget::mouseMoveEvent(event);
 }
 
+/**
+ * @brief 处理滚轮Event。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::wheelEvent(QWheelEvent* event)
 {
     const float steps = event->angleDelta().y() / 120.0f;
@@ -298,6 +394,12 @@ void OpenGLSceneWidget::wheelEvent(QWheelEvent* event)
     event->accept();
 }
 
+/**
+ * @brief 创建Shaders。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::createShaders()
 {
     m_textureProgram = std::make_unique<QOpenGLShaderProgram>();
@@ -345,6 +447,12 @@ void OpenGLSceneWidget::createShaders()
     m_colorProgram->link();
 }
 
+/**
+ * @brief 重建Sphere Mesh。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::rebuildSphereMesh()
 {
     if (!m_glReady) {
@@ -454,6 +562,12 @@ void OpenGLSceneWidget::rebuildSphereMesh()
             const std::uint32_t b = a + 1;
             const std::uint32_t c = static_cast<std::uint32_t>((j + 1) * stride + i + 1);
             const std::uint32_t d = static_cast<std::uint32_t>((j + 1) * stride + i);
+/**
+ * @brief 执行 insert，用于OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 indices. 结果。
+ */
             indices.insert(indices.end(), {a, b, c, a, c, d});
         }
     }
@@ -484,15 +598,21 @@ void OpenGLSceneWidget::rebuildSphereMesh()
     m_sphereDirty = false;
 }
 
+/**
+ * @brief 重建Wire Sphere。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::rebuildWireSphere()
 {
     m_wireVertices.clear();
     constexpr int segments = 96;
 	constexpr double R = 1.006;
 
-	//���¾�γ�ȣ��Ǳ�Ҫ�Ĳ��֣������п���
+	//¾γȣǱҪĲ֣п
 	// ---------------------------------
-	// γ��
+	// γ
 	// ---------------------------------
 	for (int altDeg = -75;
 		altDeg <= 75;
@@ -537,7 +657,7 @@ void OpenGLSceneWidget::rebuildWireSphere()
 	}
 
 	// ---------------------------------
-	// ����
+	// 
 	// ---------------------------------
 	for (int azDeg = 0;
 		azDeg < 360;
@@ -585,7 +705,7 @@ void OpenGLSceneWidget::rebuildWireSphere()
 		}
 		m_wireDirty = false;
 	}
-	//ԭ�Ⱦ�γ�Ȳ�����
+	//ԭȾγȲ
     // Altitude circles, excluding the poles and equator duplicated by meridians.
     //for (int altDeg = -75; altDeg <= 75; altDeg += 15) {
     //    const double alt = altDeg * kPi / 180.0;
@@ -622,6 +742,12 @@ void OpenGLSceneWidget::rebuildWireSphere()
     //}
 }
 
+/**
+ * @brief 执行 upload Panorama Texture，用于OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::uploadPanoramaTexture()
 {
     if (!m_glReady || m_panoramaTextureImage.isNull())
@@ -646,6 +772,12 @@ void OpenGLSceneWidget::uploadPanoramaTexture()
     m_textureDirty = false;
 }
 
+/**
+ * @brief 更新Scene Geometry。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::updateSceneGeometry()
 {
     m_rayContextValid = CameraTransform::buildRayContext(
@@ -678,6 +810,12 @@ void OpenGLSceneWidget::updateSceneGeometry()
     }
 }
 
+/**
+ * @brief 更新Perspective。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::updatePerspective()
 {
     if (m_panorama.width <= 0 || m_panorama.height <= 0)
@@ -699,6 +837,12 @@ void OpenGLSceneWidget::updatePerspective()
     emit perspectiveViewReady(toQImage(display));
 }
 
+/**
+ * @brief 绘制Textured Sphere。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::drawTexturedSphere(const QMatrix4x4& mvp)
 {
     if (!m_textureProgram || !m_panoramaTexture || m_sphereIndexCount <= 0)
@@ -720,11 +864,23 @@ void OpenGLSceneWidget::drawTexturedSphere(const QMatrix4x4& mvp)
     m_textureProgram->release();
 }
 
+/**
+ * @brief 绘制Wire Sphere。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::drawWireSphere(const QMatrix4x4& mvp)
 {
     drawLines(m_wireVertices, QVector4D(0.82f, 0.84f, 0.88f, 0.33f), mvp, GL_LINES, 1.0f);
 }
 
+/**
+ * @brief 绘制World Axes。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::drawWorldAxes(const QMatrix4x4& mvp)
 {
     constexpr float L = 1.35f;
@@ -733,6 +889,12 @@ void OpenGLSceneWidget::drawWorldAxes(const QMatrix4x4& mvp)
     drawLines({QVector3D(0,0,0), QVector3D(0,0,L)}, QVector4D(0.25f,0.55f,1.0f,1.0f), mvp, GL_LINES, 2.0f);
 }
 
+/**
+ * @brief 绘制Camera Axes。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::drawCameraAxes(const QMatrix4x4& mvp)
 {
     if (!m_rayContextValid) return;
@@ -755,6 +917,12 @@ void OpenGLSceneWidget::drawCameraAxes(const QMatrix4x4& mvp)
     drawLines({o, o + L * ez}, QVector4D(1.0f,0.78f,0.15f,1.0f), mvp, GL_LINES, 3.0f);
 }
 
+/**
+ * @brief 绘制Frustum And ROI。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::drawFrustumAndROI(const QMatrix4x4& mvp)
 {
     if (!m_rayContextValid || !m_hitValid) return;
@@ -780,6 +948,12 @@ void OpenGLSceneWidget::drawFrustumAndROI(const QMatrix4x4& mvp)
     drawLines(roi, QVector4D(1.0f,0.78f,0.12f,1.0f), mvp, GL_LINE_STRIP, 3.0f);
 }
 
+/**
+ * @brief 绘制Camera Marker。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::drawCameraMarker(const QMatrix4x4& mvp)
 {
     if (!m_rayContextValid) return;
@@ -790,6 +964,12 @@ void OpenGLSceneWidget::drawCameraMarker(const QMatrix4x4& mvp)
         QVector4D(1.0f,0.25f,0.25f,1.0f), mvp, 10.0f);
 }
 
+/**
+ * @brief 绘制Lines。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 vertices、color、mvp、primitive、lineWidth；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::drawLines(
     const std::vector<QVector3D>& vertices,
     const QVector4D& color,
@@ -820,6 +1000,12 @@ void OpenGLSceneWidget::drawLines(
     m_lineVao.release();
 }
 
+/**
+ * @brief 绘制Points。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 vertices、color、mvp、pointSize；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::drawPoints(
     const std::vector<QVector3D>& vertices,
     const QVector4D& color,
@@ -848,6 +1034,12 @@ void OpenGLSceneWidget::drawPoints(
     m_lineVao.release();
 }
 
+/**
+ * @brief 执行 project To Widget，用于OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 p、mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QPointF 结果。
+ */
 QPointF OpenGLSceneWidget::projectToWidget(const QVector3D& p, const QMatrix4x4& mvp) const
 {
     const QVector4D clip = mvp * QVector4D(p, 1.0f);
@@ -858,6 +1050,12 @@ QPointF OpenGLSceneWidget::projectToWidget(const QVector3D& p, const QMatrix4x4&
         (1.0 - (ndc.y() * 0.5 + 0.5)) * height());
 }
 
+/**
+ * @brief 绘制Axis Labels。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::paintAxisLabels(const QMatrix4x4& mvp)
 {
     QPainter p(this);
@@ -873,7 +1071,7 @@ void OpenGLSceneWidget::paintAxisLabels(const QMatrix4x4& mvp)
     label(QVector3D(0,1.35f,0), "N", QColor(80,240,100));
     label(QVector3D(0,0,1.35f), "U", QColor(80,150,255));
 
-	// ��������룺
+	// 룺
 	const QVector3D pe = panoramaEast(m_panoramaBasis);
 	const QVector3D pn = panoramaNorth(m_panoramaBasis);
 	const QVector3D pu = panoramaUp(m_panoramaBasis);
@@ -933,6 +1131,12 @@ void OpenGLSceneWidget::paintAxisLabels(const QMatrix4x4& mvp)
 		"Mouse: left-drag orbit, wheel zoom");
 }
 
+/**
+ * @brief 计算射线Sphere Intersection Point。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 origin、dir、hit；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 bool OpenGLSceneWidget::raySphereIntersectionPoint(
     const double origin[3],
     const double dir[3],
@@ -955,6 +1159,12 @@ bool OpenGLSceneWidget::raySphereIntersectionPoint(
         static_cast<float>(origin[1] + t * dir[1]),
         static_cast<float>(origin[2] + t * dir[2]));
     return true;
+/**
+ * @brief 执行 Panorama Label，用于OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 parent；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
 }
 
 PanoramaLabel::PanoramaLabel(QWidget* parent)
@@ -965,12 +1175,24 @@ PanoramaLabel::PanoramaLabel(QWidget* parent)
     setStyleSheet("border: 1px solid gray; background-color: #2a2a2a;");
 }
 
+/**
+ * @brief 设置Panorama Image。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 img；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void PanoramaLabel::setPanoramaImage(const Image& img)
 {
     m_pixmap = QPixmap::fromImage(toQImage(img));
     update();
 }
 
+/**
+ * @brief 设置Corners。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 corners；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void PanoramaLabel::setCorners(const std::vector<QPointF>& corners)
 {
     if (corners.size() >= 4) {
@@ -982,12 +1204,24 @@ void PanoramaLabel::setCorners(const std::vector<QPointF>& corners)
     update();
 }
 
+/**
+ * @brief 执行 clear Corners，用于OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void PanoramaLabel::clearCorners()
 {
     m_hasCorners = false;
     update();
 }
 
+/**
+ * @brief 绘制Event。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void PanoramaLabel::paintEvent(QPaintEvent* event)
 {
 	//if (m_pixmap.isNull()) {
@@ -1293,6 +1527,12 @@ void PanoramaLabel::paintEvent(QPaintEvent* event)
 	}
 }
 
+/**
+ * @brief 设置Panorama Basis。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 basis；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::setPanoramaBasis(
 	const PanoramaBasis& basis)
 {
@@ -1320,21 +1560,27 @@ void OpenGLSceneWidget::setPanoramaBasis(
 
 	m_panoramaBasis = basis;
 
-	// UV ���䣬�������ϵ� UV -> world position
-	// ��ϵ�����仯��
+	// UV 䣬ϵ UV -> world position
+	// ϵ仯
 	m_sphereDirty = true;
-	// ��γ��Ҳ������� Panorama ENU ����
+	// γҲ Panorama ENU 
 	m_wireDirty = true;
-	// ��ɫ��γ������ Panorama ��������
-	// ����Ҳ������� PanoramaBasis��
+	// ɫγ Panorama 
+	// Ҳ PanoramaBasis
 	rebuildWireSphere();
 
-	// Perspective Ҳ����ʹ���µ� basis ���²�����
+	// Perspective Ҳʹµ basis ²
 	updatePerspective();
 
 	update();
 }
 
+/**
+ * @brief 绘制Panorama Axes。
+ * @details 所属模块：OpenGL场景绘制、相机变换、全景纹理和射线计算。
+ * @param 参数 mvp；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void OpenGLSceneWidget::drawPanoramaAxes(
 	const QMatrix4x4& mvp)
 {

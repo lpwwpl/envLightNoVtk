@@ -35,14 +35,26 @@ const float kCoefficients[15][5] = {
     {-1.0f,  -0.15f, 24.0f, -2.8f,  0.15f }  // 15
 };
 
-//clampFloat(15.0f, 0.0f, 10.0f);  // ·µ»Ø 10.0f
-//clampFloat(-3.0f, 0.0f, 10.0f);  // ·µ»Ø 0.0f
-//clampFloat(5.0f, 0.0f, 10.0f);  // ·µ»Ø 5.0f
+/**
+ * @brief é™åˆ¶æ•°å€¼èŒƒå›´Floatã€‚
+ * @details æ‰€å±æ¨¡å—ï¼šå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @param å‚æ•° valueã€lowã€highï¼›å…·ä½“ç±»å‹ã€å•ä½å’Œé»˜è®¤å€¼ä»¥å‡½æ•°ç­¾åä¸ºå‡†ã€‚
+ * @return è¿”å›å‡½æ•°ç­¾åå£°æ˜çš„ float ç»“æœã€‚
+ */
+//clampFloat(15.0f, 0.0f, 10.0f);  //  10.0f
+//clampFloat(-3.0f, 0.0f, 10.0f);  //  0.0f
+//clampFloat(5.0f, 0.0f, 10.0f);  //  5.0f
 float clampFloat(float value, float low, float high)
 {
 	return std::max(low, std::min(value, high));
 }
 
+/**
+ * @brief æ‰§è¡Œ vector Lengthï¼Œç”¨äºå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @details æ‰€å±æ¨¡å—ï¼šå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @param å‚æ•° valueï¼›å…·ä½“ç±»å‹ã€å•ä½å’Œé»˜è®¤å€¼ä»¥å‡½æ•°ç­¾åä¸ºå‡†ã€‚
+ * @return è¿”å›å‡½æ•°ç­¾åå£°æ˜çš„ float ç»“æœã€‚
+ */
 float vectorLength(const Vec3f& value)
 {
     return std::sqrt(
@@ -51,6 +63,12 @@ float vectorLength(const Vec3f& value)
         + value.v[2] * value.v[2]);
 }
 
+/**
+ * @brief å½’ä¸€åŒ–dã€‚
+ * @details æ‰€å±æ¨¡å—ï¼šå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @param å‚æ•° valueï¼›å…·ä½“ç±»å‹ã€å•ä½å’Œé»˜è®¤å€¼ä»¥å‡½æ•°ç­¾åä¸ºå‡†ã€‚
+ * @return è¿”å›å‡½æ•°ç­¾åå£°æ˜çš„ Vec3f ç»“æœã€‚
+ */
 Vec3f normalized(const Vec3f& value)
 {
     const float length = vectorLength(value);
@@ -64,11 +82,17 @@ Vec3f normalized(const Vec3f& value)
         value.v[2] / length
     };
 }
-//»ùÓÚÌì¶¥½ÇµÄÁÁ¶È½¥±äº¯Êı,³£¼ûÓÚ´óÆøÉ¢Éä / Ìì¿ÕäÖÈ¾£¨±ÈÈç Preetham¡¢Hosek¡¢Bruneton Ìì¿ÕÄ£ĞÍ
-//Ëü¸ù¾İÊÓÏßÓëÌì¶¥µÄ¼Ğ½Ç£¬·µ»ØÒ»¸öÁÁ¶ÈËõ·ÅÏµÊı£¬ÈÃÌì¿Õ£¨»òÌ«Ñô£©µÄÁÁ¶È´ÓÌì¶¥µ½µØÆ½ÏßÓĞÒ»¸öÆ½»¬µÄÖ¸Êı¹ı¶É¡£
-//ÊÓÏßÓëÌì¶¥·½ÏòµÄ¼Ğ½Ç£¨»¡¶È£©¡£0 = ÕıÉÏ·½Ìì¶¥£¬¦Ğ/2 = µØÆ½Ïß
-//Õñ·ùÏµÊıa£¬¿ØÖÆ½¥±äÇ¿¶È£¨¾ö¶¨ÁÁ¶àÉÙ / °µ¶àÉÙ£©
-//Ö¸ÊıÏµÊıb£¬¿ØÖÆ½¥±ä¡°ÊÕÕ­¡±µÄ¿ìÂı£¬Ò»°ãÈ¡¸ºÖµ
+/**
+ * @brief æ‰§è¡Œ luminance Gradationï¼Œç”¨äºå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @details æ‰€å±æ¨¡å—ï¼šå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @param å‚æ•° zenithAngleã€aã€bï¼›å…·ä½“ç±»å‹ã€å•ä½å’Œé»˜è®¤å€¼ä»¥å‡½æ•°ç­¾åä¸ºå‡†ã€‚
+ * @return è¿”å›å‡½æ•°ç­¾åå£°æ˜çš„ float ç»“æœã€‚
+ */
+//ì¶¥ÇµÈ½äº¯,Ú´É¢ / È¾ PreethamHosekBruneton Ä£
+//ì¶¥Ä¼Ğ½Ç£Ò»ÏµÕ£Ì«È´ì¶¥Æ½Ò»Æ½Ö¸É¡
+//ì¶¥Ä¼Ğ½Ç£È£0 = Ï·ì¶¥/2 = Æ½
+//ÏµaÆ½Ç¿È£ / Ù£
+//Ö¸ÏµbÆ½ä¡°Õ­Ä¿Ò»È¡Öµ
 float luminanceGradation(float zenithAngle, float a, float b)
 {
 	if (zenithAngle >= HALF_PI)
@@ -79,10 +103,16 @@ float luminanceGradation(float zenithAngle, float a, float b)
 	return 1.0f + a * std::exp(b / cosZenith);
 }
 
-//CIE ±ê×¼Í¨ÓÃÌì¿ÕÄ£ĞÍ£¨ISO 15469 / CIE S 011£© ÒÔ¼° Perez È«Ìì¿ÕÄ£ĞÍ ÖĞµÄÉ¢ÉäÖ¸Ê¾º¯Êı£¨Scattering Indicatrix£©£¬ÓëÇ°ÃæÄÇ¸ö luminanceGradation ÊÇÅäÌ×Ê¹ÓÃµÄ
-//ËüÃèÊöµÄÊÇ£ºÌì¿ÕÁÁ¶ÈËæ×Å¡°¹Û²ì·½ÏòÓëÌ«Ñô·½ÏòÖ®¼äµÄ¼Ğ½Ç£¨É¢Éä½Ç£©¡±ÈçºÎ±ä»¯¡ª¡ªÒ²¾ÍÊÇÌ«ÑôÖÜÎ§µÄ¹âÔÎ¡¢ÒÔ¼°Ìì¿ÕÉ¢ÉäÔì³ÉµÄÁÁ¶È·Ö²¼¡£
-//luminanceGradation ¸ºÔğ´¹Ö±·½ÏòµÄÁÁ¶È±ä»¯£¨Ìì¶¥ ¡ú µØÆ½Ïß£©¡£
-//scatteringIndicatrix ¸ºÔğË®Æ½ / ½Ç¶È·½ÏòµÄÁÁ¶È±ä»¯£¨¿¿½üÌ«Ñô ¡ú Ô¶ÀëÌ«Ñô£©¡£
+/**
+ * @brief æ‰§è¡Œ scattering Indicatrixï¼Œç”¨äºå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @details æ‰€å±æ¨¡å—ï¼šå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @param å‚æ•° angularDistanceã€cã€dã€eï¼›å…·ä½“ç±»å‹ã€å•ä½å’Œé»˜è®¤å€¼ä»¥å‡½æ•°ç­¾åä¸ºå‡†ã€‚
+ * @return è¿”å›å‡½æ•°ç­¾åå£°æ˜çš„ float ç»“æœã€‚
+ */
+//CIE ×¼Í¨Ä£Í£ISO 15469 / CIE S 011 Ô¼ Perez È«Ä£ ĞµÉ¢Ö¸Ê¾Scattering IndicatrixÇ°Ç¸ luminanceGradation Ê¹Ãµ
+//Ç£Å¡Û²ì·½Ì«Ö®Ä¼Ğ½Ç£É¢Ç£Î±ä»¯Ò²Ì«Î§Ä¹Î¡Ô¼É¢ÉµÈ·Ö²
+//luminanceGradation Ö±È±ä»¯ì¶¥  Æ½ß£
+//scatteringIndicatrix Ë®Æ½ / Ç¶È·È±ä»¯Ì«  Ô¶Ì«
 float scatteringIndicatrix(float angularDistance, float c, float d, float e)
 {
 	const float cosine = std::cos(angularDistance);
@@ -92,7 +122,13 @@ float scatteringIndicatrix(float angularDistance, float c, float d, float e)
 	return 1.0f + c * (std::exp(d * angularDistance) - std::exp(d * HALF_PI)) + e * cosine * cosine;
 }
 
-//¸ø¶¨Ò»¸öÌì¿Õ·½ÏòºÍÒ»¸öÌ«Ñô·½Ïò£¬·µ»Ø¸Ã·½ÏòÉÏµÄÏà¶ÔÁÁ¶È£¨Ïà¶ÔÓÚÌì¶¥ÁÁ¶È¹éÒ»»¯£©¡£
+/**
+ * @brief æ‰§è¡Œ relative Luminanceï¼Œç”¨äºå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @details æ‰€å±æ¨¡å—ï¼šå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @param å‚æ•° rawDirectionã€rawSunDirectionã€aã€bã€cã€dï¼›å…·ä½“ç±»å‹ã€å•ä½å’Œé»˜è®¤å€¼ä»¥å‡½æ•°ç­¾åä¸ºå‡†ã€‚
+ * @return è¿”å›å‡½æ•°ç­¾åå£°æ˜çš„ float ç»“æœã€‚
+ */
+//Ò»Õ·Ò»Ì«ò£¬·Ø¸Ã·ÏµÈ£ì¶¥È¹Ò»
 float relativeLuminance(const Vec3f& rawDirection, const Vec3f& rawSunDirection, float a, float b, float c, float d, float e)
 {
 	const Vec3f direction = normalized(rawDirection);
@@ -119,9 +155,15 @@ float relativeLuminance(const Vec3f& rawDirection, const Vec3f& rawSunDirection,
 	return std::max(0.0f, numerator / denominator);
 }
 
+/**
+ * @brief æ ¹æ®æ—¥æœŸã€åœ°ç‚¹å’Œæœ¬åœ°æ—¶é—´è®¡ç®—å¤ªé˜³åœ¨ENUåæ ‡ç³»ä¸­çš„å•ä½æ–¹å‘ã€‚
+ * @details æ‰€å±æ¨¡å—ï¼šå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @param å‚æ•° decimalHourã€timeZoneã€dayOfYearã€latitudeDegã€longitudeDegï¼›å…·ä½“ç±»å‹ã€å•ä½å’Œé»˜è®¤å€¼ä»¥å‡½æ•°ç­¾åä¸ºå‡†ã€‚
+ * @return è¿”å›å‡½æ•°ç­¾åå£°æ˜çš„ Vec3f ç»“æœã€‚
+ */
 } // namespace
 
-//¸ù¾İÈÕÆÚ¡¢Ê±¼ä¡¢¾­Î³¶È¼ÆËãÌ«Ñô·½Ïò µÄº¯Êı£¬ÓÃµÄÊÇ NOAA£¨ÃÀ¹ú¹ú¼Òº£ÑóºÍ´óÆø¹ÜÀí¾Ö£©Ì«ÑôÎ»ÖÃ½üËÆËã·¨¡£Ëü·µ»ØÒ»¸ö´Ó¹Û²ìÕßÖ¸ÏòÌ«ÑôµÄµ¥Î»ÏòÁ¿£¬×ø±êÏµÊÇ ¶«-±±-ÉÏ£¨East-North-Up£¬ENU£©
+//Ú¡Ê±ä¡¢Î³È¼Ì« ÄºÃµ NOAAÒºÍ´Ö£Ì«Î»Ã½ã·¨Ò»Ó¹Û²Ö¸Ì«ÄµÎ»Ïµ --Ï£East-North-UpENU
 Vec3f SunDirection(float decimalHour, float timeZone, int dayOfYear, float latitudeDeg, float longitudeDeg)
 {
 	const float latitude = latitudeDeg * DEG2RAD;
@@ -168,6 +210,12 @@ Vec3f SunDirection(float decimalHour, float timeZone, int dayOfYear, float latit
 	return normalized(direction);
 }
 
+/**
+ * @brief è®¡ç®—CIEç›¸å…³é‡Standard Skyã€‚
+ * @details æ‰€å±æ¨¡å—ï¼šå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @param å‚æ•° typeã€directionã€toSunã€zenithValueï¼›å…·ä½“ç±»å‹ã€å•ä½å’Œé»˜è®¤å€¼ä»¥å‡½æ•°ç­¾åä¸ºå‡†ã€‚
+ * @return è¿”å›å‡½æ•°ç­¾åå£°æ˜çš„ float ç»“æœã€‚
+ */
 float CIEStandardSky(
     int type,
     const Vec3f& direction,
@@ -191,6 +239,12 @@ float CIEStandardSky(
         * zenithValue;
 }
 
+/**
+ * @brief è®¡ç®—CIEç›¸å…³é‡Standard Sky Coefficientsã€‚
+ * @details æ‰€å±æ¨¡å—ï¼šå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @param å‚æ•° typeï¼›å…·ä½“ç±»å‹ã€å•ä½å’Œé»˜è®¤å€¼ä»¥å‡½æ•°ç­¾åä¸ºå‡†ã€‚
+ * @return è¿”å›å‡½æ•°ç­¾åå£°æ˜çš„ CIESkyCoefficients ç»“æœã€‚
+ */
 CIESkyCoefficients
 CIEStandardSkyCoefficients(int type)
 {
@@ -209,6 +263,12 @@ CIEStandardSkyCoefficients(int type)
     };
 }
 
+/**
+ * @brief è®¡ç®—CIEç›¸å…³é‡Custom Skyã€‚
+ * @details æ‰€å±æ¨¡å—ï¼šå¤ªé˜³ä½ç½®ã€CIEæ ‡å‡†å¤©ç©ºäº®åº¦åˆ†å¸ƒåŠç›¸å…³æ•°å­¦è®¡ç®—ã€‚
+ * @param å‚æ•° coefficientsã€directionã€toSunã€zenithValueï¼›å…·ä½“ç±»å‹ã€å•ä½å’Œé»˜è®¤å€¼ä»¥å‡½æ•°ç­¾åä¸ºå‡†ã€‚
+ * @return è¿”å›å‡½æ•°ç­¾åå£°æ˜çš„ float ç»“æœã€‚
+ */
 float CIECustomSky(
     const CIESkyCoefficients& coefficients,
     const Vec3f& direction,

@@ -7,16 +7,34 @@
 
 namespace {
 
+/**
+ * @brief 限制数值范围01。
+ * @details 所属模块：EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double clamp01(double value)
 {
     return std::max(0.0, std::min(value, 1.0));
 }
 
+/**
+ * @brief 检查有效性当前对象状态。
+ * @details 所属模块：EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 bool valid(double value)
 {
     return std::isfinite(value);
 }
 
+/**
+ * @brief 执行 code At，用于EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @details 所属模块：EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @param 参数 codes、index；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QChar 结果。
+ */
 QChar codeAt(const QString& codes, int index)
 {
     return index >= 0 && index < codes.size()
@@ -24,6 +42,12 @@ QChar codeAt(const QString& codes, int index)
         : QChar('9');
 }
 
+/**
+ * @brief 执行 rain Code Intensity，用于EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @details 所属模块：EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @param 参数 code；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double rainCodeIntensity(QChar code)
 {
     switch (code.toLatin1()) {
@@ -40,6 +64,12 @@ double rainCodeIntensity(QChar code)
     }
 }
 
+/**
+ * @brief 执行 drizzle Code Intensity，用于EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @details 所属模块：EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @param 参数 code；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double drizzleCodeIntensity(QChar code)
 {
     switch (code.toLatin1()) {
@@ -55,6 +85,12 @@ double drizzleCodeIntensity(QChar code)
     }
 }
 
+/**
+ * @brief 执行 snow Code Intensity，用于EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @details 所属模块：EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @param 参数 code；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double snowCodeIntensity(QChar code)
 {
     switch (code.toLatin1()) {
@@ -71,6 +107,12 @@ double snowCodeIntensity(QChar code)
     }
 }
 
+/**
+ * @brief 执行 snow Shower Intensity，用于EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @details 所属模块：EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @param 参数 code；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double snowShowerIntensity(QChar code)
 {
     switch (code.toLatin1()) {
@@ -86,6 +128,12 @@ double snowShowerIntensity(QChar code)
     }
 }
 
+/**
+ * @brief 执行 liquid Rate Intensity，用于EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @details 所属模块：EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @param 参数 millimetresPerHour；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double liquidRateIntensity(double millimetresPerHour)
 {
     if (millimetresPerHour <= 0.0)
@@ -99,6 +147,12 @@ double liquidRateIntensity(double millimetresPerHour)
     return 1.0;
 }
 
+/**
+ * @brief 执行 precipitation Kind Name，用于EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @details 所属模块：EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @param 参数 kind；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QString 结果。
+ */
 } // namespace
 
 QString precipitationKindName(PrecipitationKind kind)
@@ -114,6 +168,12 @@ QString precipitationKindName(PrecipitationKind kind)
     }
 }
 
+/**
+ * @brief 执行 derive Weather Visual State，用于EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @details 所属模块：EPW天气代码到雨雪、雾和能见度状态的转换。
+ * @param 参数 record、recordsPerHour；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 WeatherVisualState 结果。
+ */
 WeatherVisualState deriveWeatherVisualState(
     const EpwRecord& record,
     int recordsPerHour)

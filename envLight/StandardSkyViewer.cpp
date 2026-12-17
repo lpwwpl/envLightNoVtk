@@ -119,6 +119,12 @@ static const CityLocation kCityLocations[] = {
 
 constexpr int kCityLocationCount = static_cast<int>(sizeof(kCityLocations) / sizeof(kCityLocations[0]));
 
+/**
+ * @brief 处理城市Display Name。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 index；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QString 结果。
+ */
 QString cityDisplayName(int index)
 {
     if (index < 0 || index >= kCityLocationCount)
@@ -128,6 +134,12 @@ QString cityDisplayName(int index)
     return QString::fromUtf8(kCityLocations[index].name) + QString::fromUtf8(", ") + QString::fromUtf8(kCityLocations[index].country);
 }
 
+/**
+ * @brief 查找最近City Index。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 longitude、latitude；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 int 结果。
+ */
 // 功能：把地图点击位置吸附到最近的内置城市，从而得到稳定的 IANA Zone、经纬度和 DST 规则。
 int nearestCityIndex(double longitude, double latitude)
 {
@@ -168,6 +180,12 @@ public:
 class WorldZoneMapWidget final : public QWidget
 {
 public:
+/**
+ * @brief 计算世界坐标Zone Map Widget。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 parent；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 explicit 结果。
+ */
     explicit WorldZoneMapWidget(QWidget* parent = nullptr) : QWidget(parent)
     {
         setMinimumSize(720, 420);
@@ -176,11 +194,23 @@ public:
         setToolTip(tr("Click the map to select the nearest built-in city/time zone."));
     }
 
+/**
+ * @brief 设置Selection Receiver。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 receiver；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void setSelectionReceiver(ZoneSelectionReceiver* receiver)
     {
         m_receiver = receiver;
     }
 
+/**
+ * @brief 设置Selected Index。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 index；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void setSelectedIndex(int index)
     {
         if (index < 0 || index >= kCityLocationCount || m_selectedIndex == index)
@@ -192,6 +222,12 @@ public:
     }
 
 protected:
+/**
+ * @brief 绘制Event。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void paintEvent(QPaintEvent*) override
     {
         QPainter painter(this);
@@ -276,6 +312,12 @@ protected:
         painter.drawText(QRectF(map.left(), map.bottom() + 5.0, map.width(), 20.0), Qt::AlignCenter, tr("Click anywhere: selection snaps to the nearest built-in city / IANA time zone"));
     }
 
+/**
+ * @brief 处理鼠标Press Event。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void mousePressEvent(QMouseEvent* event) override
     {
         if (event->button() != Qt::LeftButton)
@@ -305,11 +347,23 @@ protected:
     }
 
 private:
+/**
+ * @brief 执行 map Rect，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QRectF 结果。
+ */
     QRectF mapRect() const
     {
         return QRectF(rect()).adjusted(12.0, 12.0, -12.0, -32.0);
     }
 
+/**
+ * @brief 执行 geo Point，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 longitude、latitude；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QPointF 结果。
+ */
     QPointF geoPoint(double longitude, double latitude) const
     {
         const QRectF map = mapRect();
@@ -318,6 +372,12 @@ private:
         return QPointF(x, y);
     }
 
+/**
+ * @brief 绘制Geo Polygon。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 painter、longitudeLatitudePoints；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void drawGeoPolygon(QPainter& painter, std::initializer_list<QPointF> longitudeLatitudePoints)
     {
         QPolygonF polygon;
@@ -337,6 +397,12 @@ private:
 class LocationPickerDialog final : public QDialog, private ZoneSelectionReceiver
 {
 public:
+/**
+ * @brief 执行 Location Picker Dialog，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 currentLongitude、currentLatitude、parent；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 explicit 结果。
+ */
     explicit LocationPickerDialog(double currentLongitude, double currentLatitude, QWidget* parent = nullptr) : QDialog(parent)
     {
         setWindowTitle(tr("Choose Zone on Map"));
@@ -392,32 +458,68 @@ public:
         setSelectedIndex(nearestCityIndex(currentLongitude, currentLatitude), true);
     }
 
+/**
+ * @brief 执行 zone Name，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QString 结果。
+ */
     QString zoneName() const
     {
         return cityDisplayName(m_selectedIndex);
     }
 
+/**
+ * @brief 执行 time Zone Id，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QString 结果。
+ */
     QString timeZoneId() const
     {
         return QString::fromUtf8(kCityLocations[m_selectedIndex].timeZoneId);
     }
 
+/**
+ * @brief 执行 longitude，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 double 结果。
+ */
     double longitude() const
     {
         return kCityLocations[m_selectedIndex].longitude;
     }
 
+/**
+ * @brief 执行 latitude，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 double 结果。
+ */
     double latitude() const
     {
         return kCityLocations[m_selectedIndex].latitude;
     }
 
 private:
+/**
+ * @brief 执行 on Zone Map Selection，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 index；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void onZoneMapSelection(int index) override
     {
         setSelectedIndex(index, true);
     }
 
+/**
+ * @brief 执行 on Search Text Changed，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 text；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void onSearchTextChanged(const QString& text)
     {
         const QString needle = text.trimmed();
@@ -428,6 +530,12 @@ private:
         }
     }
 
+/**
+ * @brief 执行 on List Selection Changed，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 current；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void onListSelectionChanged(QListWidgetItem* current, QListWidgetItem*)
     {
         if (!current)
@@ -437,6 +545,12 @@ private:
         setSelectedIndex(current->data(Qt::UserRole).toInt(), false);
     }
 
+/**
+ * @brief 设置Selected Index。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 index、syncList；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void setSelectedIndex(int index, bool syncList)
     {
         if (index < 0 || index >= kCityLocationCount)
@@ -474,6 +588,12 @@ private:
     int m_selectedIndex = 0;
 };
 
+/**
+ * @brief 创建Angle Spin。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 minimum、maximum、value、step；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QDoubleSpinBox* 结果。
+ */
 QDoubleSpinBox* makeAngleSpin(double minimum, double maximum, double value, double step)
 {
     QDoubleSpinBox* spin = new QDoubleSpinBox;
@@ -486,6 +606,12 @@ QDoubleSpinBox* makeAngleSpin(double minimum, double maximum, double value, doub
     return spin;
 }
 
+/**
+ * @brief 创建Vector Spin。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QDoubleSpinBox* 结果。
+ */
 QDoubleSpinBox* makeVectorSpin(double value)
 {
     QDoubleSpinBox* spin = new QDoubleSpinBox;
@@ -497,6 +623,12 @@ QDoubleSpinBox* makeVectorSpin(double value)
     return spin;
 }
 
+/**
+ * @brief 创建Camera Position Spin。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QDoubleSpinBox* 结果。
+ */
 QDoubleSpinBox* makeCameraPositionSpin(double value)
 {
     QDoubleSpinBox* spin = new QDoubleSpinBox;
@@ -508,6 +640,12 @@ QDoubleSpinBox* makeCameraPositionSpin(double value)
     return spin;
 }
 
+/**
+ * @brief 创建Sampling Spin。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QSpinBox* 结果。
+ */
 QSpinBox* makeSamplingSpin(int value)
 {
     QSpinBox* spin = new QSpinBox;
@@ -518,6 +656,12 @@ QSpinBox* makeSamplingSpin(int value)
     return spin;
 }
 
+/**
+ * @brief 创建Vector Row。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 parent、xSpin、ySpin、zSpin、x、y；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QWidget* 结果。
+ */
 QWidget* makeVectorRow(QWidget* parent, QDoubleSpinBox*& xSpin, QDoubleSpinBox*& ySpin, QDoubleSpinBox*& zSpin, double x, double y, double z)
 {
     QWidget* row = new QWidget(parent);
@@ -533,6 +677,12 @@ QWidget* makeVectorRow(QWidget* parent, QDoubleSpinBox*& xSpin, QDoubleSpinBox*&
     return row;
 }
 
+/**
+ * @brief 执行 environment Direction From ENU，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 direction；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 Direction 结果。
+ */
 Direction environmentDirectionFromENU(const QVector3D& direction)
 {
     QVector3D d = direction;
@@ -549,6 +699,12 @@ Direction environmentDirectionFromENU(const QVector3D& direction)
     }
     return Direction(theta, phi);
 }
+/**
+ * @brief 执行 Standard Sky Viewer，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 parent；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
 }
 
 StandardSkyViewer::StandardSkyViewer(QWidget* parent) : QMainWindow(parent)
@@ -565,6 +721,12 @@ StandardSkyViewer::StandardSkyViewer(QWidget* parent) : QMainWindow(parent)
 
 StandardSkyViewer::~StandardSkyViewer() = default;
 
+/**
+ * @brief 执行 connect Render Spin，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 spin；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::connectRenderSpin(QDoubleSpinBox* spin)
 {
     if (!spin)
@@ -574,6 +736,12 @@ void StandardSkyViewer::connectRenderSpin(QDoubleSpinBox* spin)
     connect(spin, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &StandardSkyViewer::scheduleRender);
 }
 
+/**
+ * @brief 执行 connect Render Int Spin，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 spin；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::connectRenderIntSpin(QSpinBox* spin)
 {
     if (!spin)
@@ -583,6 +751,12 @@ void StandardSkyViewer::connectRenderIntSpin(QSpinBox* spin)
     connect(spin, QOverload<int>::of(&QSpinBox::valueChanged), this, &StandardSkyViewer::scheduleRender);
 }
 
+/**
+ * @brief 执行 connect Render Combo，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 combo；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::connectRenderCombo(QComboBox* combo)
 {
     if (!combo)
@@ -592,6 +766,12 @@ void StandardSkyViewer::connectRenderCombo(QComboBox* combo)
     connect(combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &StandardSkyViewer::scheduleRender);
 }
 
+/**
+ * @brief 执行 connect Render Check，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 check；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::connectRenderCheck(QCheckBox* check)
 {
     if (!check)
@@ -601,6 +781,12 @@ void StandardSkyViewer::connectRenderCheck(QCheckBox* check)
     connect(check, &QCheckBox::toggled, this, &StandardSkyViewer::scheduleRender);
 }
 
+/**
+ * @brief 设置up Ui。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::setupUi()
 {
     setWindowTitle(tr("CIE Standard General Sky"));
@@ -932,21 +1118,34 @@ void StandardSkyViewer::setupUi()
 
     QWidget* resultPanel = new QWidget(central);
     QVBoxLayout* resultLayout = new QVBoxLayout(resultPanel);
-    resultLayout->setAlignment(Qt::AlignTop);
-    QLabel* sceneTitle = new QLabel(tr("CIE Sky 3D Geometry"));
-    sceneTitle->setAlignment(Qt::AlignCenter);
-    m_sceneWidget = new SkySceneWidget(resultPanel);
-    m_sceneWidget->setMinimumSize(360, 200);
-    m_sceneWidget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    QLabel* resultTitle = new QLabel(tr("CIE Standard Sky Preview"));
+    resultLayout->setContentsMargins(0, 0, 0, 0);
+    QTabWidget* resultTabs = new QTabWidget(resultPanel);
+
+    QWidget* perspectivePage = new QWidget(resultTabs);
+    QVBoxLayout* perspectiveLayout = new QVBoxLayout(perspectivePage);
+    perspectiveLayout->setContentsMargins(6, 6, 6, 6);
+    QLabel* resultTitle = new QLabel(tr("CIE Standard Sky Preview"), perspectivePage);
     resultTitle->setAlignment(Qt::AlignCenter);
-    m_skyWidget = new SkyPerspectiveWidget(resultPanel);
+    m_skyWidget = new SkyPerspectiveWidget(perspectivePage);
     m_skyWidget->setMinimumSize(360, 240);
     m_skyWidget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    resultLayout->addWidget(sceneTitle);
-    resultLayout->addWidget(m_sceneWidget, 1);
-    resultLayout->addWidget(resultTitle);
-    resultLayout->addWidget(m_skyWidget, 2);
+    perspectiveLayout->addWidget(resultTitle);
+    perspectiveLayout->addWidget(m_skyWidget, 1);
+
+    QWidget* scenePage = new QWidget(resultTabs);
+    QVBoxLayout* sceneLayout = new QVBoxLayout(scenePage);
+    sceneLayout->setContentsMargins(6, 6, 6, 6);
+    QLabel* sceneTitle = new QLabel(tr("CIE Sky 3D Geometry"), scenePage);
+    sceneTitle->setAlignment(Qt::AlignCenter);
+    m_sceneWidget = new SkySceneWidget(scenePage);
+    m_sceneWidget->setMinimumSize(360, 240);
+    m_sceneWidget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    sceneLayout->addWidget(sceneTitle);
+    sceneLayout->addWidget(m_sceneWidget, 1);
+
+    resultTabs->addTab(perspectivePage, tr("Perspective View"));
+    resultTabs->addTab(scenePage, tr("3D View"));
+    resultLayout->addWidget(resultTabs);
     rootLayout->addWidget(resultPanel, 1);
 
     connect(m_sunModeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &StandardSkyViewer::onSunModeChanged);
@@ -1016,6 +1215,12 @@ void StandardSkyViewer::setupUi()
     updateExportButtonText();
 }
 
+/**
+ * @brief 执行 schedule Render，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::scheduleRender()
 {
     if (m_renderTimer)
@@ -1024,6 +1229,12 @@ void StandardSkyViewer::scheduleRender()
     }
 }
 
+/**
+ * @brief 更新Render。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::updateRender()
 {
     if (!m_skyWidget)
@@ -1039,6 +1250,12 @@ void StandardSkyViewer::updateRender()
     updateExportButtonText();
 }
 
+/**
+ * @brief 执行 on Sun Mode Changed，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::onSunModeChanged()
 {
     const bool automatic = m_sunModeCombo->currentData().toInt() == 0;
@@ -1059,6 +1276,12 @@ void StandardSkyViewer::onSunModeChanged()
     scheduleRender();
 }
 
+/**
+ * @brief 执行 on Sensor Type Changed，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::onSensorTypeChanged()
 {
     updateSensorUiState();
@@ -1066,6 +1289,12 @@ void StandardSkyViewer::onSensorTypeChanged()
     scheduleRender();
 }
 
+/**
+ * @brief 执行 on Sensor Geometry Changed，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::onSensorGeometryChanged()
 {
     updateSensorGeometryUi();
@@ -1073,6 +1302,12 @@ void StandardSkyViewer::onSensorGeometryChanged()
     scheduleRender();
 }
 
+/**
+ * @brief 执行 on Sensor Fov Changed，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::onSensorFovChanged()
 {
     const bool focalMode = m_sensorObserverTypeCombo && m_sensorObserverTypeCombo->currentData().toInt() == 0;
@@ -1100,6 +1335,12 @@ void StandardSkyViewer::onSensorFovChanged()
     scheduleRender();
 }
 
+/**
+ * @brief 执行 on Wavelength Changed，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::onWavelengthChanged()
 {
     double start = m_wavelengthStartSpin->value();
@@ -1116,6 +1357,12 @@ void StandardSkyViewer::onWavelengthChanged()
     scheduleRender();
 }
 
+/**
+ * @brief 执行 on Reset View，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::onResetView()
 {
     m_cameraXcSpin->setValue(0.0);
@@ -1141,6 +1388,12 @@ void StandardSkyViewer::onResetView()
     scheduleRender();
 }
 
+/**
+ * @brief 执行 on Aim At Sun，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::onAimAtSun()
 {
     const QVector3D sun = currentSunLocalDirection();
@@ -1156,6 +1409,12 @@ void StandardSkyViewer::onAimAtSun()
     scheduleRender();
 }
 
+/**
+ * @brief 执行 on Export Png，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::onExportPng()
 {
     const QSize outputSize(std::max(1, m_outputWidthSpin->value()), std::max(1, m_outputHeightSpin->value()));
@@ -1184,6 +1443,12 @@ void StandardSkyViewer::onExportPng()
     }
 }
 
+/**
+ * @brief 执行 on Choose Zone，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::onChooseZone()
 {
     LocationPickerDialog dialog(m_longitudeSpin->value(), m_latitudeSpin->value(), this);
@@ -1203,6 +1468,12 @@ void StandardSkyViewer::onChooseZone()
     scheduleRender();
 }
 
+/**
+ * @brief 执行 on Auto Time Zone Toggled，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 checked；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::onAutoTimeZoneToggled(bool checked)
 {
     m_timeZoneSpin->setEnabled(m_sunModeCombo->currentData().toInt() == 0 && !checked);
@@ -1210,6 +1481,12 @@ void StandardSkyViewer::onAutoTimeZoneToggled(bool checked)
     scheduleRender();
 }
 
+/**
+ * @brief 执行 on Date Time Changed，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 dateTime；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::onDateTimeChanged(const QDateTime& dateTime)
 {
     Q_UNUSED(dateTime);
@@ -1217,6 +1494,12 @@ void StandardSkyViewer::onDateTimeChanged(const QDateTime& dateTime)
     scheduleRender();
 }
 
+/**
+ * @brief 执行 on Display Wavelength Changed，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 index；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::onDisplayWavelengthChanged(int index)
 {
     Q_UNUSED(index);
@@ -1225,6 +1508,12 @@ void StandardSkyViewer::onDisplayWavelengthChanged(int index)
     scheduleRender();
 }
 
+/**
+ * @brief 执行 on Camera Changed，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 azimuth、altitude、roll、horizontalFov、verticalFov；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::onCameraChanged(double azimuth, double altitude, double roll, double horizontalFov, double verticalFov)
 {
     QSignalBlocker blockAzimuth(m_cameraAzimuthSpin);
@@ -1243,6 +1532,12 @@ void StandardSkyViewer::onCameraChanged(double azimuth, double altitude, double 
     }
 }
 
+/**
+ * @brief 获取当前Parameters。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 SkyPerspectiveParameters 结果。
+ */
 SkyPerspectiveParameters StandardSkyViewer::currentParameters() const
 {
     SkyPerspectiveParameters p;
@@ -1335,6 +1630,12 @@ SkyPerspectiveParameters StandardSkyViewer::currentParameters() const
     return p;
 }
 
+/**
+ * @brief 处理天空相关量Basis。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 east、north、up；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::skyBasis(QVector3D& east, QVector3D& north, QVector3D& up) const
 {
     east = QVector3D(static_cast<float>(m_eastXSpin->value()), static_cast<float>(m_eastYSpin->value()), static_cast<float>(m_eastZSpin->value()));
@@ -1366,6 +1667,12 @@ void StandardSkyViewer::skyBasis(QVector3D& east, QVector3D& north, QVector3D& u
     }
 }
 
+/**
+ * @brief 处理天空相关量To World。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 localDirection；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 QVector3D StandardSkyViewer::skyToWorld(const QVector3D& localDirection) const
 {
     QVector3D east;
@@ -1375,6 +1682,12 @@ QVector3D StandardSkyViewer::skyToWorld(const QVector3D& localDirection) const
     return (localDirection.x() * east + localDirection.y() * north + localDirection.z() * up).normalized();
 }
 
+/**
+ * @brief 获取当前Sun Local Direction。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 QVector3D StandardSkyViewer::currentSunLocalDirection() const
 {
     if (m_sunModeCombo->currentData().toInt() == 0)
@@ -1396,11 +1709,23 @@ QVector3D StandardSkyViewer::currentSunLocalDirection() const
     return QVector3D(static_cast<float>(std::cos(altitude) * std::sin(azimuth)), static_cast<float>(std::cos(altitude) * std::cos(azimuth)), static_cast<float>(std::sin(altitude))).normalized();
 }
 
+/**
+ * @brief 获取当前Sun World Direction。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 QVector3D StandardSkyViewer::currentSunWorldDirection() const
 {
     return skyToWorld(currentSunLocalDirection());
 }
 
+/**
+ * @brief 处理天空相关量Type Description。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 zeroBasedType；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QString 结果。
+ */
 QString StandardSkyViewer::skyTypeDescription(int zeroBasedType)
 {
     static const char* descriptions[15] = {
@@ -1427,6 +1752,12 @@ QString StandardSkyViewer::skyTypeDescription(int zeroBasedType)
     return tr(descriptions[zeroBasedType]);
 }
 
+/**
+ * @brief 执行 vector Azimuth Deg，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 direction；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double StandardSkyViewer::vectorAzimuthDeg(const QVector3D& direction)
 {
     QVector3D d = direction;
@@ -1443,6 +1774,12 @@ double StandardSkyViewer::vectorAzimuthDeg(const QVector3D& direction)
     return azimuth;
 }
 
+/**
+ * @brief 执行 vector Altitude Deg，用于标准天空查看器界面、区域选择及天空显示。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 参数 direction；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double StandardSkyViewer::vectorAltitudeDeg(const QVector3D& direction)
 {
     QVector3D d = direction;
@@ -1454,6 +1791,12 @@ double StandardSkyViewer::vectorAltitudeDeg(const QVector3D& direction)
     return std::asin(std::max(-1.0, std::min(1.0, static_cast<double>(d.z())))) * kRadToDeg;
 }
 
+/**
+ * @brief 更新Time Zone From Zone。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::updateTimeZoneFromZone()
 {
     if (!m_autoTimeZoneCheck->isChecked() || m_timeZoneId.isEmpty())
@@ -1474,6 +1817,12 @@ void StandardSkyViewer::updateTimeZoneFromZone()
     m_timeZoneSpin->setValue(localDateTime.offsetFromUtc() / 3600.0);
 }
 
+/**
+ * @brief 更新Sensor Geometry Ui。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::updateSensorGeometryUi()
 {
     if (!m_sensorObserverTypeCombo || !m_sensorFocalSpin || !m_sensorXStartSpin || !m_sensorXEndSpin || !m_sensorXSamplingSpin || !m_sensorXResolutionSpin || !m_sensorYStartSpin || !m_sensorYEndSpin || !m_sensorYSamplingSpin || !m_sensorYResolutionSpin || !m_sensorXMirrorCheck || !m_sensorYMirrorCheck)
@@ -1557,6 +1906,12 @@ void StandardSkyViewer::updateSensorGeometryUi()
     }
 }
 
+/**
+ * @brief 更新Sensor Ui State。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::updateSensorUiState()
 {
     const SkyMeasurementType type = static_cast<SkyMeasurementType>(m_sensorTypeCombo->currentData().toInt());
@@ -1585,6 +1940,12 @@ void StandardSkyViewer::updateSensorUiState()
     m_referenceLuminanceSpin->setSuffix(suffix);
 }
 
+/**
+ * @brief 更新Export Button Text。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::updateExportButtonText()
 {
     if (!m_exportButton)
@@ -1600,6 +1961,12 @@ void StandardSkyViewer::updateExportButtonText()
     m_exportButton->setText(tr("Export PNG (%1 × %2)%3").arg(m_outputWidthSpin->value()).arg(m_outputHeightSpin->value()).arg(extra));
 }
 
+/**
+ * @brief 重建Wavelength List。
+ * @details 所属模块：标准天空查看器界面、区域选择及天空显示。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void StandardSkyViewer::rebuildWavelengthList()
 {
     const double start = m_wavelengthStartSpin->value();

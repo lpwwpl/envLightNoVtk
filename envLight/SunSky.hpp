@@ -5,7 +5,7 @@
 
 namespace SSLib {
 
-    // CIE Ìì¿ÕÄ£ĞÍÏµÊı
+    // CIE Ä£Ïµ
     struct CIESkyCoefficients {
         float a = 0.0f;
         float b = 0.0f;
@@ -14,18 +14,18 @@ namespace SSLib {
         float e = 0.0f;
     };
 
-    // ¼ÆËãÌ«Ñô·½Ïò£¨+X ¶«£¬+Y ±±£¬+Z Ìì¶¥£©
-    // ²ÎÊı£ºdecimalHour (µ±µØÌ«ÑôÊ±£¬Èç 10.5)£¬timeZone (UTC Æ«ÒÆ)£¬dayOfYear (1-366)£¬latitude/longitude (¶È)
+    // Ì«+X +Y +Z ì¶¥
+    // decimalHour (Ì«Ê± 10.5)timeZone (UTC Æ«)dayOfYear (1-366)latitude/longitude ()
     Vec3f SunDirection(float decimalHour, float timeZone, int dayOfYear,
         float latitudeDeg, float longitudeDeg);
 
-    // CIE ±ê×¼Ìì¿ÕÏà¶ÔÁÁ¶È£¨Ïà¶ÔÓÚÌì¶¥ÁÁ¶È zenithValue£©
+    // CIE ×¼È£ì¶¥ zenithValue
     float CIEStandardSky(int type, const Vec3f& direction, const Vec3f& toSun, float zenithValue);
 
-    // »ñÈ¡±ê×¼Ìì¿ÕµÄÏµÊı
+    // È¡×¼ÕµÏµ
     CIESkyCoefficients CIEStandardSkyCoefficients(int type);
 
-    // ×Ô¶¨ÒåÏµÊıÌì¿Õ
+    // Ô¶Ïµ
     float CIECustomSky(const CIESkyCoefficients& coeff, const Vec3f& direction,
         const Vec3f& toSun, float zenithValue);
 

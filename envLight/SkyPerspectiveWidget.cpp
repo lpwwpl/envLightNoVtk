@@ -1,4 +1,4 @@
-#include "SkyPerspectiveWidget.h"
+﻿#include "SkyPerspectiveWidget.h"
 #include "SkySceneWidget.h"
 #include "environment_light.h"
 
@@ -25,12 +25,24 @@ constexpr double kPi = 3.14159265358979323846;
 constexpr double kDegToRad = kPi / 180.0;
 constexpr double kMaximumPhotopicEfficacy = 683.0;
 
+/**
+ * @brief 转换Sun Sky。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 SSLib::Vec3f 结果。
+ */
 // 功能：把 Qt 三维向量转换为 SunSky 使用的轻量 Vec3f。
 SSLib::Vec3f toSunSky(const QVector3D& value)
 {
     return SSLib::Vec3f(value.x(), value.y(), value.z());
 }
 
+/**
+ * @brief 执行 asymmetric Gaussian，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 wavelengthNm、centerNm、leftSlope、rightSlope；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：计算 CIE 1931 颜色匹配函数解析近似中使用的非对称高斯项。
 double asymmetricGaussian(double wavelengthNm, double centerNm, double leftSlope, double rightSlope)
 {
@@ -40,6 +52,12 @@ double asymmetricGaussian(double wavelengthNm, double centerNm, double leftSlope
 }
 
 
+/**
+ * @brief 判断Visible Wavelength。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 wavelengthNm；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 // Spectral display: CIE 1931 visible range.
 // UV and IR can still be calculated physically, but cannot be mapped to sRGB.
 bool isVisibleWavelength(double wavelengthNm)
@@ -47,15 +65,27 @@ bool isVisibleWavelength(double wavelengthNm)
     return wavelengthNm >= 360.0 && wavelengthNm <= 830.0;
 }
 
+/**
+ * @brief 执行 natural Auto Exposure，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 value、peakValue；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double naturalAutoExposure(double value, double peakValue)
 {
     if (value <= 0.0 || peakValue <= 0.0)
         return 0.0;
 
-    const double normalized = value / peakValue;
-    return normalized / (1.0 + normalized);
+    const double normalized = std::clamp(value / peakValue, 0.0, 4.0);
+    return std::clamp(1.0 - std::exp(-3.0 * std::sqrt(normalized)), 0.0, 1.0);
 }
 
+/**
+ * @brief 计算CIE相关量XBar1931。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 wavelengthNm；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // CIE 1931 XYZ 颜色匹配函数只用于把“已有的天空亮度”转换为颜色/光谱显示，
 // 它与 CIE Standard General Sky 的 15 类天空分布不是同一个模型，不能混为一谈。
 // 功能：返回 CIE 1931 2° x-bar 的解析近似值。
@@ -64,12 +94,24 @@ double cieXBar1931(double wavelengthNm)
     return 0.362 * asymmetricGaussian(wavelengthNm, 442.0, 0.0624, 0.0374) + 1.056 * asymmetricGaussian(wavelengthNm, 599.8, 0.0264, 0.0323) - 0.065 * asymmetricGaussian(wavelengthNm, 501.1, 0.0490, 0.0382);
 }
 
+/**
+ * @brief 计算CIE相关量YBar1931。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 wavelengthNm；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：返回 CIE 1931 2° y-bar 的解析近似值。
 double cieYBar1931(double wavelengthNm)
 {
     return 0.821 * asymmetricGaussian(wavelengthNm, 568.8, 0.0213, 0.0247) + 0.286 * asymmetricGaussian(wavelengthNm, 530.9, 0.0613, 0.0322);
 }
 
+/**
+ * @brief 计算CIE相关量ZBar1931。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 wavelengthNm；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：返回 CIE 1931 2° z-bar 的解析近似值。
 double cieZBar1931(double wavelengthNm)
 {
@@ -166,6 +208,12 @@ static const CieCmfSample kCie1964_10Deg[] = {
     {780.0, 0.000033, 0.000013, 0.000000},
 };
 
+/**
+ * @brief 计算CIE相关量XYZBar1964。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 wavelengthNm；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 QVector3D cieXYZBar1964(double wavelengthNm)
 {
     constexpr int count = static_cast<int>(sizeof(kCie1964_10Deg) / sizeof(kCie1964_10Deg[0]));
@@ -187,21 +235,45 @@ QVector3D cieXYZBar1964(double wavelengthNm)
         static_cast<float>(a.z + (b.z - a.z) * t));
 }
 
+/**
+ * @brief 计算CIE相关量XBar。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 wavelengthNm、observer；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double cieXBar(double wavelengthNm, SkyObserverType observer)
 {
     return observer == SkyObserverType::CIE1964_10Deg ? cieXYZBar1964(wavelengthNm).x() : cieXBar1931(wavelengthNm);
 }
 
+/**
+ * @brief 计算CIE相关量YBar。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 wavelengthNm、observer；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double cieYBar(double wavelengthNm, SkyObserverType observer)
 {
     return observer == SkyObserverType::CIE1964_10Deg ? cieXYZBar1964(wavelengthNm).y() : cieYBar1931(wavelengthNm);
 }
 
+/**
+ * @brief 计算CIE相关量ZBar。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 wavelengthNm、observer；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 double cieZBar(double wavelengthNm, SkyObserverType observer)
 {
     return observer == SkyObserverType::CIE1964_10Deg ? cieXYZBar1964(wavelengthNm).z() : cieZBar1931(wavelengthNm);
 }
 
+/**
+ * @brief 执行 planck Relative，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 wavelengthNm、temperatureK；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：返回以 555 nm 为相对参考的 Planck 光谱形状，避免绝对黑体辐射数值过大。
 double planckRelative(double wavelengthNm, double temperatureK)
 {
@@ -231,6 +303,12 @@ struct SpectralConversion {
     QVector3D wavelengthRgb{1.0f, 1.0f, 1.0f};
 };
 
+/**
+ * @brief 归一化d Linear Srgb From Xyz。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 x、y、z；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 // 功能：把 XYZ 转换为线性 sRGB，并按最大分量归一化作为显示色度。
 QVector3D normalizedLinearSrgbFromXyz(double x, double y, double z)
 {
@@ -249,6 +327,12 @@ QVector3D normalizedLinearSrgbFromXyz(double x, double y, double z)
     return QVector3D(static_cast<float>(red / peak), static_cast<float>(green / peak), static_cast<float>(blue / peak));
 }
 
+/**
+ * @brief 构建Spectral Conversion。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 parameters；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 SpectralConversion 结果。
+ */
 // 功能：根据光谱范围、CCT 与显示波长建立光度到辐射/色度的转换系数。
 SpectralConversion buildSpectralConversion(const SkyPerspectiveParameters& parameters)
 {
@@ -312,6 +396,12 @@ SpectralConversion buildSpectralConversion(const SkyPerspectiveParameters& param
     return result;
 }
 
+/**
+ * @brief 转换Photometric Value。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 luminance、parameters、spectral；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：把光度亮度转换为当前 Radiance Sensor 要求的标量结果。
 double convertPhotometricValue(double luminance, const SkyPerspectiveParameters& parameters, const SpectralConversion& spectral)
 {
@@ -336,6 +426,12 @@ double convertPhotometricValue(double luminance, const SkyPerspectiveParameters&
     return positiveLuminance;
 }
 
+/**
+ * @brief 转换Source Value。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 sourceValue、parameters、spectral；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：把当前绝对标定域中的标量转换为传感器显示标量。
 double convertSourceValue(double sourceValue, const SkyPerspectiveParameters& parameters, const SpectralConversion& spectral)
 {
@@ -348,6 +444,12 @@ double convertSourceValue(double sourceValue, const SkyPerspectiveParameters& pa
     return convertPhotometricValue(sourceValue, parameters, spectral);
 }
 
+/**
+ * @brief 执行 chromatic Display Color，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 rgb、brightness；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QColor 结果。
+ */
 // 功能：按给定线性 RGB 色度和标量亮度生成 0~1 显示颜色。
 QColor chromaticDisplayColor(const QVector3D& rgb, double brightness)
 {
@@ -358,6 +460,12 @@ QColor chromaticDisplayColor(const QVector3D& rgb, double brightness)
     return QColor::fromRgbF(red, green, blue);
 }
 
+/**
+ * @brief 规范化角度/周期值Unit。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：把任意实数周期包裹到 [0, 1) 区间。
 double wrapUnit(double value)
 {
@@ -365,6 +473,12 @@ double wrapUnit(double value)
     return value;
 }
 
+/**
+ * @brief 执行 measurement Type Text，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 type；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QString 结果。
+ */
 // 功能：返回状态文字使用的传感器结果类型名称。
 QString measurementTypeText(SkyMeasurementType type)
 {
@@ -392,6 +506,12 @@ QString measurementTypeText(SkyMeasurementType type)
 class PerspectiveColorBarWidget final : public QWidget
 {
 public:
+/**
+ * @brief 执行 Perspective Color Bar Widget，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 owner；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 explicit 结果。
+ */
     explicit PerspectiveColorBarWidget(SkyPerspectiveWidget* owner)
         : QWidget(owner, Qt::Tool | Qt::FramelessWindowHint), m_owner(owner)
     {
@@ -402,6 +522,12 @@ public:
     }
 
 protected:
+/**
+ * @brief 绘制Event。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void paintEvent(QPaintEvent*) override
     {
         if (!m_owner || m_owner->m_parameters.colorMode == SkyColorMode::NaturalPreview)
@@ -494,6 +620,12 @@ protected:
         drawRadio(logRect(), QStringLiteral("Log"), m_owner->m_colorBarLogScale);
     }
 
+/**
+ * @brief 处理鼠标Press Event。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void mousePressEvent(QMouseEvent* event) override
     {
         if (!m_owner || event->button() != Qt::LeftButton) {
@@ -543,6 +675,12 @@ protected:
         QWidget::mousePressEvent(event);
     }
 
+/**
+ * @brief 处理鼠标Move Event。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void mouseMoveEvent(QMouseEvent* event) override
     {
         if (m_dragging && (event->buttons() & Qt::LeftButton)) {
@@ -565,6 +703,12 @@ protected:
         event->accept();
     }
 
+/**
+ * @brief 处理鼠标Release Event。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void mouseReleaseEvent(QMouseEvent* event) override
     {
         if (event->button() == Qt::LeftButton && m_dragging) {
@@ -576,6 +720,12 @@ protected:
         QWidget::mouseReleaseEvent(event);
     }
 
+/**
+ * @brief 执行 leave Event，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
     void leaveEvent(QEvent* event) override
     {
         if (m_hoverValid) {
@@ -586,11 +736,47 @@ protected:
     }
 
 private:
+/**
+ * @brief 关闭Rect。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QRect 结果。
+ */
     QRect closeRect() const { return QRect(width() - 19, 5, 13, 13); }
+/**
+ * @brief 执行 header Rect，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QRect 结果。
+ */
     QRect headerRect() const { return QRect(0, 0, width() - 23, 26); }
+/**
+ * @brief 执行 gradient Rect，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QRect 结果。
+ */
     QRect gradientRect() const { return QRect(10, 32, 37, std::max(90, height() - 32 - 59)); }
+/**
+ * @brief 执行 eyedropper Rect，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QRect 结果。
+ */
     QRect eyedropperRect() const { return QRect(8, height() - 50, 58, 17); }
+/**
+ * @brief 执行 linear Rect，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QRect 结果。
+ */
     QRect linearRect() const { return QRect(9, height() - 27, 54, 17); }
+/**
+ * @brief 执行 log Rect，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QRect 结果。
+ */
     QRect logRect() const { return QRect(70, height() - 27, 47, 17); }
 
     SkyPerspectiveWidget* m_owner = nullptr;
@@ -599,6 +785,12 @@ private:
     bool m_hoverValid = false;
     QPoint m_hoverPos;
     double m_hoverValue = 0.0;
+/**
+ * @brief 处理天空相关量Perspective Widget。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 parent；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；通过对象状态或输出参数体现结果。
+ */
 };
 
 // ================================================================
@@ -616,6 +808,12 @@ SkyPerspectiveWidget::SkyPerspectiveWidget(QWidget* parent) : QWidget(parent)
     connect(m_weatherTimer, &QTimer::timeout, this, &SkyPerspectiveWidget::advanceWeatherAnimation);
 }
 
+/**
+ * @brief 设置Parameters。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 parameters；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：设置并规范化全部天空、相机、传感器和显示参数。
 void SkyPerspectiveWidget::setParameters(const SkyPerspectiveParameters& parameters)
 {
@@ -734,11 +932,23 @@ void SkyPerspectiveWidget::setParameters(const SkyPerspectiveParameters& paramet
 }
 
 // 功能：返回当前已经规范化后的渲染参数。
+/**
+ * @brief 执行 parameters，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 SkyPerspectiveParameters& 结果。
+ */
 const SkyPerspectiveParameters& SkyPerspectiveWidget::parameters() const
 {
     return m_parameters;
 }
 
+/**
+ * @brief 执行 scene State，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 SkySceneState 结果。
+ */
 // 功能：把当前渲染使用的“Viewer Camera -> World ENU”和“World -> CIE Sky ENU”几何状态导出给独立三维查看器。
 SkySceneState SkyPerspectiveWidget::sceneState() const
 {
@@ -835,12 +1045,24 @@ SkySceneState SkyPerspectiveWidget::sceneState() const
     return state;
 }
 
+/**
+ * @brief 限制数值范围当前对象状态。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 value、low、high；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：把数值限制在指定闭区间。
 double SkyPerspectiveWidget::clamp(double value, double low, double high)
 {
     return std::max(low, std::min(value, high));
 }
 
+/**
+ * @brief 判断是否存在h01。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 index、salt；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：生成稳定的 0~1 伪随机数，用于天气粒子位置。
 double SkyPerspectiveWidget::hash01(int index, int salt)
 {
@@ -848,6 +1070,12 @@ double SkyPerspectiveWidget::hash01(int index, int salt)
     return value - std::floor(value);
 }
 
+/**
+ * @brief 执行 mix，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 a、b、t；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 // 功能：在两个三维颜色向量之间做线性插值。
 QVector3D SkyPerspectiveWidget::mix(const QVector3D& a, const QVector3D& b, double t)
 {
@@ -855,24 +1083,48 @@ QVector3D SkyPerspectiveWidget::mix(const QVector3D& a, const QVector3D& b, doub
     return a * (1.0f - ratio) + b * ratio;
 }
 
+/**
+ * @brief 计算世界坐标To Sky。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 worldDirection；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 // 功能：把世界方向投影到天空局部 ENU 基。
 QVector3D SkyPerspectiveWidget::worldToSky(const QVector3D& worldDirection) const
 {
     return QVector3D(QVector3D::dotProduct(worldDirection, m_parameters.skyEastDirection), QVector3D::dotProduct(worldDirection, m_parameters.skyNorthDirection), QVector3D::dotProduct(worldDirection, m_parameters.skyZenithDirection));
 }
 
+/**
+ * @brief 处理天空相关量To World。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 skyDirection；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 // 功能：把天空局部 ENU 方向转换为世界方向。
 QVector3D SkyPerspectiveWidget::skyToWorld(const QVector3D& skyDirection) const
 {
     return skyDirection.x() * m_parameters.skyEastDirection + skyDirection.y() * m_parameters.skyNorthDirection + skyDirection.z() * m_parameters.skyZenithDirection;
 }
 
+/**
+ * @brief 处理天空相关量Vector To World。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 skyVector；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 // 功能：只旋转天空局部 ENU 向量到世界坐标，不改变向量长度；有限天空球中的相机位置必须保留真实位移长度，不能像方向向量那样归一化。
 QVector3D SkyPerspectiveWidget::skyVectorToWorld(const QVector3D& skyVector) const
 {
     return skyToWorld(skyVector);
 }
 
+/**
+ * @brief 执行 relative Sky Value，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 direction；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：计算给定世界方向上的 CIE Sky 相对亮度。
 //
 // CIE Standard General Sky 的核心是“高度梯度 × 太阳附近散射”两部分：
@@ -918,6 +1170,12 @@ double SkyPerspectiveWidget::relativeSkyValue(const QVector3D& direction) const
     return std::isfinite(value) ? std::max(0.0, value) : 0.0;
 }
 
+/**
+ * @brief 执行 absolute Scale，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：根据绝对标定方式计算 CIE 相对分布到真实量纲的比例系数。
 //
 // 绝对标定只缩放漫射天空，不改变 CIE Type 决定的方向分布：
@@ -963,6 +1221,12 @@ double SkyPerspectiveWidget::absoluteScale() const
     return integral > 1.0e-12 ? m_parameters.targetValue / integral : 0.0;
 }
 
+/**
+ * @brief 转换ne Mapped Value。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 value、referenceValue；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：把物理标量压缩到 0~1 的显示亮度。
 double SkyPerspectiveWidget::toneMappedValue(double value, double referenceValue) const
 {
@@ -980,6 +1244,12 @@ double SkyPerspectiveWidget::toneMappedValue(double value, double referenceValue
     return clamp(std::pow(scaled, 1.0 / m_parameters.gamma), 0.0, 1.0);
 }
 
+/**
+ * @brief 执行 clear Sky Factor，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：根据 CIE 类型估计自然预览的晴朗程度。
 double SkyPerspectiveWidget::clearSkyFactor() const
 {
@@ -999,6 +1269,12 @@ double SkyPerspectiveWidget::clearSkyFactor() const
     return 0.95;
 }
 
+/**
+ * @brief 执行 atmospheric Attenuation，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：根据降水和雾估计直射太阳的显示衰减。
 double SkyPerspectiveWidget::atmosphericAttenuation() const
 {
@@ -1007,6 +1283,12 @@ double SkyPerspectiveWidget::atmosphericAttenuation() const
     return std::exp(-1.5 * precipitation - 2.2 * fog);
 }
 
+/**
+ * @brief 应用Weather Atmosphere。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 source；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QColor 结果。
+ */
 // 功能：把雾、云量和降水造成的大气泛白应用到预览颜色。
 QColor SkyPerspectiveWidget::applyWeatherAtmosphere(const QColor& source) const
 {
@@ -1023,6 +1305,12 @@ QColor SkyPerspectiveWidget::applyWeatherAtmosphere(const QColor& source) const
     return QColor::fromRgbF(source.redF() * (1.0 - blend) + atmosphere.redF() * blend, source.greenF() * (1.0 - blend) + atmosphere.greenF() * blend, source.blueF() * (1.0 - blend) + atmosphere.blueF() * blend, source.alphaF());
 }
 
+/**
+ * @brief 执行 ground Color，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QColor 结果。
+ */
 // 功能：根据积雪或降雨状态返回地面显示颜色。
 QColor SkyPerspectiveWidget::groundColor() const
 {
@@ -1045,6 +1333,12 @@ QColor SkyPerspectiveWidget::groundColor() const
     return m_parameters.baseGroundColor;
 }
 
+/**
+ * @brief 执行 weather Needs Animation，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 // 功能：判断当前天气是否需要启动粒子动画。
 bool SkyPerspectiveWidget::weatherNeedsAnimation() const
 {
@@ -1054,6 +1348,12 @@ bool SkyPerspectiveWidget::weatherNeedsAnimation() const
     return m_parameters.weather.intensity > 0.0 && m_parameters.weather.precipitation != PrecipitationKind::None;
 }
 
+/**
+ * @brief 执行 camera Ray，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 x、y、width、height；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 // 功能：为输出像素构造世界坐标中的单位相机射线。
 //
 // 导航相机采用与 CIE/EPW 一致的 ENU 语义：Az=0° 朝 North，90° 朝 East，
@@ -1131,6 +1431,12 @@ QVector3D SkyPerspectiveWidget::cameraRay(int x, int y, int width, int height) c
     return m_parameters.cameraRelativeToSkyBasis ? skyToWorld(localRay).normalized() : localRay;
 }
 
+/**
+ * @brief 执行 local Camera Vector To World ENU，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 cameraVector；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 // 功能：把传统 Local Camera 向量按与主界面一致的 Euler 语义转换到世界 ENU。
 QVector3D SkyPerspectiveWidget::localCameraVectorToWorldENU(const QVector3D& cameraVector) const
 {
@@ -1155,6 +1461,12 @@ QVector3D SkyPerspectiveWidget::localCameraVectorToWorldENU(const QVector3D& cam
     return QVector3D(static_cast<float>(z3), static_cast<float>(x3), static_cast<float>(y3));
 }
 
+/**
+ * @brief 执行 camera Origin World，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QVector3D 结果。
+ */
 // 功能：把 Xc/Yc/Zc 转换成有限天空球中的世界 ENU 相机原点。
 QVector3D SkyPerspectiveWidget::cameraOriginWorld() const
 {
@@ -1163,6 +1475,12 @@ QVector3D SkyPerspectiveWidget::cameraOriginWorld() const
     return m_parameters.cameraRelativeToSkyBasis ? skyVectorToWorld(originWorldENU) : originWorldENU;
 }
 
+/**
+ * @brief 求射线与单位球的前向交点并转换为球面采样位置。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 origin、rayDirection、radius、sphereDirection；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 // 功能：计算射线与以世界原点为球心的有限天空球交点。
 bool SkyPerspectiveWidget::raySphereIntersection(const QVector3D& origin, const QVector3D& rayDirection, double radius, QVector3D& sphereDirection)
 {
@@ -1196,6 +1514,12 @@ bool SkyPerspectiveWidget::raySphereIntersection(const QVector3D& origin, const 
     return true;
 }
 
+/**
+ * @brief 采样Direction For Pixel。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 x、y、width、height、sphereOriginWorld、direction；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 // 功能：返回当前像素真正用于查询 CIE 天空的方向。
 bool SkyPerspectiveWidget::sampleDirectionForPixel(int x, int y, int width, int height, const QVector3D& sphereOriginWorld, QVector3D& direction) const
 {
@@ -1209,6 +1533,12 @@ bool SkyPerspectiveWidget::sampleDirectionForPixel(int x, int y, int width, int 
     return raySphereIntersection(sphereOriginWorld, ray, m_parameters.skySphereRadius, direction);
 }
 
+/**
+ * @brief 执行 false Color，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QColor 结果。
+ */
 // 功能：把 0~1 标量映射为伪彩色。
 QColor SkyPerspectiveWidget::falseColor(double value)
 {
@@ -1219,6 +1549,12 @@ QColor SkyPerspectiveWidget::falseColor(double value)
     return QColor::fromRgbF(red, green, blue);
 }
 
+/**
+ * @brief 执行 black To White Color，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QColor 结果。
+ */
 // Speos-like "Black to white (color)" palette:
 // black -> blue -> cyan -> green -> yellow -> red -> white.
 QColor SkyPerspectiveWidget::blackToWhiteColor(double value)
@@ -1249,11 +1585,23 @@ QColor SkyPerspectiveWidget::blackToWhiteColor(double value)
     return QColor(255, 255, 255);
 }
 
+/**
+ * @brief 执行 white To Black Color，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QColor 结果。
+ */
 QColor SkyPerspectiveWidget::whiteToBlackColor(double value)
 {
     return blackToWhiteColor(1.0 - clamp(value, 0.0, 1.0));
 }
 
+/**
+ * @brief 执行 blue To Red Color，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QColor 结果。
+ */
 // Speos-like two-endpoint palette. A smooth RGB interpolation naturally
 // passes through violet/magenta between blue (low) and red (high).
 QColor SkyPerspectiveWidget::blueToRedColor(double value)
@@ -1262,11 +1610,23 @@ QColor SkyPerspectiveWidget::blueToRedColor(double value)
     return QColor::fromRgbF(t, 0.0, 1.0 - t);
 }
 
+/**
+ * @brief 执行 red To Blue Color，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QColor 结果。
+ */
 QColor SkyPerspectiveWidget::redToBlueColor(double value)
 {
     return blueToRedColor(1.0 - clamp(value, 0.0, 1.0));
 }
 
+/**
+ * @brief 执行 natural Preview Color，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 direction、normalizedBrightness、sunCosine、directStrength；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QColor 结果。
+ */
 // 功能：用 CIE 标量亮度生成不参与数值计算的自然天空预览颜色。
 QColor SkyPerspectiveWidget::naturalPreviewColor(const QVector3D& direction, double normalizedBrightness, double sunCosine, double directStrength) const
 {
@@ -1295,12 +1655,18 @@ QColor SkyPerspectiveWidget::naturalPreviewColor(const QVector3D& direction, dou
         rgb = mix(rgb, warmWhite, clamp(glow * 0.65, 0.0, 0.75));
     }
 
-    const double brightness = clamp(normalizedBrightness * 1.20, 0.0, 1.0);
+    const double brightness = clamp(0.48 + 0.52 * normalizedBrightness, 0.0, 1.0);
     rgb *= static_cast<float>(brightness);
 
     return QColor::fromRgbF(clamp(rgb.x(), 0.0, 1.0), clamp(rgb.y(), 0.0, 1.0), clamp(rgb.z(), 0.0, 1.0));
 }
 
+/**
+ * @brief 渲染Base Image。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 imageSize；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QImage 结果。
+ */
 // 功能：渲染不含粒子覆盖层的天空/地面基础图像。
 QImage SkyPerspectiveWidget::renderBaseImage(const QSize& imageSize) const
 {
@@ -1436,6 +1802,12 @@ QImage SkyPerspectiveWidget::renderBaseImage(const QSize& imageSize) const
                 // - Spectral 单波长：该波长的 CIE 1931 XYZ -> sRGB 色度；
                 // - Spectral integrated band：使用波段积分色度。
                 // Photometric/Radiometric 仍使用原自然天空预览。
+/**
+ * @brief 执行 if，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 measurementType；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 SkyColorMode::NaturalPreview: 结果。
+ */
                 if (m_parameters.measurementType == SkyMeasurementType::Colorimetric ||
                     m_parameters.measurementType == SkyMeasurementType::Spectral)
                 {
@@ -1470,6 +1842,12 @@ QImage SkyPerspectiveWidget::renderBaseImage(const QSize& imageSize) const
     return image;
 }
 
+/**
+ * @brief 绘制Weather Overlay。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 painter、targetRect、animationSeconds；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：在已经生成的图像上绘制雨、雪或冰雹粒子。
 void SkyPerspectiveWidget::drawWeatherOverlay(QPainter& painter, const QRectF& targetRect, double animationSeconds) const
 {
@@ -1569,6 +1947,12 @@ void SkyPerspectiveWidget::drawWeatherOverlay(QPainter& painter, const QRectF& t
     painter.restore();
 }
 
+/**
+ * @brief 渲染To Image。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 imageSize；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QImage 结果。
+ */
 // 功能：按指定分辨率离屏渲染天空图像。
 QImage SkyPerspectiveWidget::renderToImage(const QSize& imageSize) const
 {
@@ -1578,12 +1962,24 @@ QImage SkyPerspectiveWidget::renderToImage(const QSize& imageSize) const
     return image;
 }
 
+/**
+ * @brief 保存Png。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 filePath、imageSize；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 // 功能：按指定分辨率渲染并保存 PNG 文件。
 bool SkyPerspectiveWidget::savePng(const QString& filePath, const QSize& imageSize) const
 {
     return renderToImage(imageSize).save(filePath, "PNG");
 }
 
+/**
+ * @brief 重建Preview。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：重建用于窗口显示的低成本预览图。
 void SkyPerspectiveWidget::rebuildPreview()
 {
@@ -1594,6 +1990,12 @@ void SkyPerspectiveWidget::rebuildPreview()
     m_preview = renderBaseImage(previewSize);
 }
 
+/**
+ * @brief 绘制Event。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：绘制缓存天空、天气覆盖层、地平线与状态文字。
 void SkyPerspectiveWidget::paintEvent(QPaintEvent*)
 {
@@ -1668,6 +2070,12 @@ void SkyPerspectiveWidget::paintEvent(QPaintEvent*)
     drawEyedropperOverlay(painter);
 }
 
+/**
+ * @brief 执行 color Bar Title，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 返回函数签名声明的 QString 结果。
+ */
 QString SkyPerspectiveWidget::colorBarTitle() const
 {
     switch (m_parameters.measurementType) {
@@ -1682,6 +2090,12 @@ QString SkyPerspectiveWidget::colorBarTitle() const
     return QString::fromUtf8("value");
 }
 
+/**
+ * @brief 执行 color Bar Color，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 normalized；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QColor 结果。
+ */
 QColor SkyPerspectiveWidget::colorBarColor(double normalized) const
 {
     normalized = clamp(normalized, 0.0, 1.0);
@@ -1697,6 +2111,12 @@ QColor SkyPerspectiveWidget::colorBarColor(double normalized) const
     }
 }
 
+/**
+ * @brief 执行 color Bar Value From Normalized，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 normalized；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 double 结果。
+ */
 // 功能：反解色条显示位置对应的物理值，保证 hover/tick 与 Linear/Log + Exposure/Gamma 一致。
 double SkyPerspectiveWidget::colorBarValueFromNormalized(double normalized) const
 {
@@ -1709,6 +2129,12 @@ double SkyPerspectiveWidget::colorBarValueFromNormalized(double normalized) cons
     return std::max(0.0, m_lastColorBarMaximum) * scaled / exposure;
 }
 
+/**
+ * @brief 执行 format Measurement Value，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回函数签名声明的 QString 结果。
+ */
 QString SkyPerspectiveWidget::formatMeasurementValue(double value) const
 {
     const double a = std::abs(value);
@@ -1720,6 +2146,12 @@ QString SkyPerspectiveWidget::formatMeasurementValue(double value) const
     return QString::number(value, 'g', 5);
 }
 
+/**
+ * @brief 执行 measurement Value At Widget Point，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 point、value；具体类型、单位和默认值以函数签名为准。
+ * @return 返回布尔值，表示本次操作是否成功或条件是否成立。
+ */
 // 功能：重新计算指定屏幕像素处的物理测量值；用于吸管，不从伪彩色 RGB 反推。
 bool SkyPerspectiveWidget::measurementValueAtWidgetPoint(const QPoint& point, double& value) const
 {
@@ -1753,6 +2185,12 @@ bool SkyPerspectiveWidget::measurementValueAtWidgetPoint(const QPoint& point, do
     return std::isfinite(value);
 }
 
+/**
+ * @brief 绘制Eyedropper Overlay。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 painter；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：Colorbar 已独立为顶层浮动窗口；PerspectiveWidget 仅绘制吸管十字线和值。
 void SkyPerspectiveWidget::drawEyedropperOverlay(QPainter& painter)
 {
@@ -1777,6 +2215,12 @@ void SkyPerspectiveWidget::drawEyedropperOverlay(QPainter& painter)
     painter.restore();
 }
 
+/**
+ * @brief 显示Color Bar Window。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkyPerspectiveWidget::showColorBarWindow()
 {
     if (m_parameters.colorMode == SkyColorMode::NaturalPreview)
@@ -1795,6 +2239,12 @@ void SkyPerspectiveWidget::showColorBarWindow()
     m_colorBarWidget->update();
 }
 
+/**
+ * @brief 隐藏Color Bar Window。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkyPerspectiveWidget::hideColorBarWindow()
 {
     m_colorBarVisible = false;
@@ -1802,6 +2252,12 @@ void SkyPerspectiveWidget::hideColorBarWindow()
         m_colorBarWidget->hide();
 }
 
+/**
+ * @brief 执行 advance Weather Animation，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 无显式参数。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：推进雨雪粒子动画时间并触发重绘。
 void SkyPerspectiveWidget::advanceWeatherAnimation()
 {
@@ -1811,6 +2267,12 @@ void SkyPerspectiveWidget::advanceWeatherAnimation()
     update();
 }
 
+/**
+ * @brief 调整尺寸Event。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：窗口尺寸变化时重建交互预览缓存。
 void SkyPerspectiveWidget::resizeEvent(QResizeEvent* event)
 {
@@ -1818,6 +2280,12 @@ void SkyPerspectiveWidget::resizeEvent(QResizeEvent* event)
     rebuildPreview();
 }
 
+/**
+ * @brief 处理鼠标Press Event。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：记录导航相机拖拽起点；Colorbar 内部交互由独立浮动窗口自己处理。
 void SkyPerspectiveWidget::mousePressEvent(QMouseEvent* event)
 {
@@ -1844,6 +2312,12 @@ void SkyPerspectiveWidget::mousePressEvent(QMouseEvent* event)
     QWidget::mousePressEvent(event);
 }
 
+/**
+ * @brief 执行 context Menu Event，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：右击弹出 Colorbar/吸管/Linear-Log 菜单。
 void SkyPerspectiveWidget::contextMenuEvent(QContextMenuEvent* event)
 {
@@ -1893,6 +2367,12 @@ void SkyPerspectiveWidget::contextMenuEvent(QContextMenuEvent* event)
     event->accept();
 }
 
+/**
+ * @brief 处理鼠标Move Event。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：处理 Perspective 图像上的吸管 hover 和相机拖拽；Colorbar hover/拖动由独立窗口处理。
 void SkyPerspectiveWidget::mouseMoveEvent(QMouseEvent* event)
 {
@@ -1935,11 +2415,23 @@ void SkyPerspectiveWidget::mouseMoveEvent(QMouseEvent* event)
                        m_parameters.verticalFovDeg);
 }
 
+/**
+ * @brief 处理鼠标Release Event。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkyPerspectiveWidget::mouseReleaseEvent(QMouseEvent* event)
 {
     QWidget::mouseReleaseEvent(event);
 }
 
+/**
+ * @brief 执行 leave Event，用于天空透视投影、光谱/辐照计算和交互绘制。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 void SkyPerspectiveWidget::leaveEvent(QEvent* event)
 {
     if (m_eyedropperEnabled) {
@@ -1950,6 +2442,12 @@ void SkyPerspectiveWidget::leaveEvent(QEvent* event)
     QWidget::leaveEvent(event);
 }
 
+/**
+ * @brief 处理滚轮Event。
+ * @details 所属模块：天空透视投影、光谱/辐照计算和交互绘制。
+ * @param 参数 event；具体类型、单位和默认值以函数签名为准。
+ * @return 无返回值；结果写入对象状态、输出参数或绘制目标。
+ */
 // 功能：鼠标滚轮调整垂直视场角。
 void SkyPerspectiveWidget::wheelEvent(QWheelEvent* event)
 {
