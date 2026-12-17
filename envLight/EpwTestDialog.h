@@ -97,7 +97,7 @@ public:
     {
         setWindowTitle(tr("EPW Test"));
         setWindowFlags(windowFlags() | Qt::WindowMinMaxButtonsHint);
-        resize(760, 640);
+        resize(960, 640);
 
         QGridLayout* root = new QGridLayout(this);
         root->setContentsMargins(8, 8, 8, 8);
