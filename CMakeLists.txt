@@ -60,6 +60,7 @@ set(ENVLIGHT_HEADERS
     ${ENVLIGHT_DIR}/stb_image_write.h
     ${ENVLIGHT_DIR}/tinyexr.h
 	${ENVLIGHT_DIR}/EpwTestDialog.h
+	${ENVLIGHT_DIR}/EpwEnergyCalculator.h
 )
 
 add_executable(envLight

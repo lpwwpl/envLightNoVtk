@@ -20,11 +20,13 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QList>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QPainter>
 #include <QStackedLayout>
 #include <QSpinBox>
+#include <QSizePolicy>
 #include <QSplitter>
 #include <QTableWidget>
 #include <QTabWidget>
@@ -35,6 +37,9 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+
+
+#include "EpwEnergyCalculator.h"
 
 class EpwPerspectiveQueryOverlay final : public QWidget
 {
@@ -92,7 +97,7 @@ public:
     {
         setWindowTitle(tr("EPW Test"));
         setWindowFlags(windowFlags() | Qt::WindowMinMaxButtonsHint);
-        resize(1080, 760);
+        resize(760, 640);
 
         QGridLayout* root = new QGridLayout(this);
         root->setContentsMargins(8, 8, 8, 8);
@@ -165,6 +170,8 @@ public:
         QVBoxLayout* polarLayout = new QVBoxLayout(polarTab);
         polarLayout->setContentsMargins(0, 0, 0, 0);
         m_polar = new SkyPolarWidget(polarTab);
+        m_polar->setMinimumSize(0, 0);
+        m_polar->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
         m_polar->setShowSunPaths(true);
         m_polar->setShowSegmentOutlines(true);
         polarLayout->addWidget(m_polar, 1);
@@ -177,6 +184,8 @@ public:
         perspectiveStack->setStackingMode(QStackedLayout::StackAll);
         perspectiveStack->setContentsMargins(0, 0, 0, 0);
         m_perspective = new SkyPerspectiveWidget(perspectiveContainer);
+        m_perspective->setMinimumSize(0, 0);
+        m_perspective->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
         m_perspectiveQueryOverlay = new EpwPerspectiveQueryOverlay(perspectiveContainer);
         perspectiveStack->addWidget(m_perspective);
         perspectiveStack->addWidget(m_perspectiveQueryOverlay);
@@ -240,12 +249,18 @@ public:
         m_queryIntensityLabel->setMinimumWidth(150);
         m_queryIntensityLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
         QPushButton* queryButton = new QPushButton(tr("计算并定位"), queryGroup);
+        QPushButton* epwSunButton = new QPushButton(tr("按 EPW 太阳位置计算"), queryGroup);
+        epwSunButton->setToolTip(tr("使用当前 EPW 行的经纬度、时区、日期时间先计算太阳 a/h，再结合 DHI/DNI/GHI 计算能量。仅有经纬度和时间只能确定方向，不能确定真实辐射强度。"));
+        m_epwEnergyLabel = new QLabel(tr("EPW太阳方向：--"), queryGroup);
+        m_epwEnergyLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
         queryLayout->addWidget(new QLabel(tr("方位角 a:"), queryGroup), 0, 0);
         queryLayout->addWidget(m_azimuthSpin, 0, 1);
         queryLayout->addWidget(new QLabel(tr("高度角 h:"), queryGroup), 0, 2);
         queryLayout->addWidget(m_altitudeSpin, 0, 3);
         queryLayout->addWidget(m_queryIntensityLabel, 0, 4);
         queryLayout->addWidget(queryButton, 0, 5);
+        queryLayout->addWidget(m_epwEnergyLabel, 1, 0, 1, 5);
+        queryLayout->addWidget(epwSunButton, 1, 5);
         queryLayout->setColumnStretch(4, 1);
         rightLayout->addWidget(queryGroup, 2, 0, 1, 2);
 
@@ -256,13 +271,16 @@ public:
 
         splitter->addWidget(left);
         splitter->addWidget(right);
-        splitter->setStretchFactor(0, 1);
-        splitter->setStretchFactor(1, 1);
+        splitter->setStretchFactor(0, 2);
+        splitter->setStretchFactor(1, 3);
+        splitter->setChildrenCollapsible(false);
+        splitter->setSizes(QList<int>() << 250 << 370);
 
         connect(loadButton, &QPushButton::clicked, this, [this]() { loadEpw(); });
         connect(m_recordSpin, QOverload<int>::of(&QSpinBox::valueChanged), this, [this](int) { updateRecord(); });
         connect(m_cieTypeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) { updateRecord(); });
         connect(queryButton, &QPushButton::clicked, this, [this]() { queryPosition(); });
+        connect(epwSunButton, &QPushButton::clicked, this, [this]() { calculateFromCurrentEpwInformation(); });
         connect(m_localCameraCheck, &QCheckBox::toggled, this, [this](bool) { applyCameraControls(); });
         const auto connectCameraSpin = [this](QDoubleSpinBox* spin) { connect(spin, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [this](double) { applyCameraControls(); }); };
         connectCameraSpin(m_cameraXSpin);
@@ -456,7 +474,8 @@ private:
         m_perspectiveQueryOverlay->clearQuery();
         m_perspectiveQueryOverlay->raise();
         m_queryIntensityLabel->setText(tr("光强：-- W/(m²·sr)"));
-        m_queryResult->setText(tr("输入方位角 a 和高度角 h 后点击“计算并定位”。数值直接由该方向的 CIE Sky 相对分布乘 DHI 绝对标定系数得到，不经过 Polar cell。"));
+        if (m_epwEnergyLabel) m_epwEnergyLabel->setText(tr("EPW太阳方向：--"));
+        m_queryResult->setText(tr("输入方位角 a 和高度角 h 后点击“计算并定位”；或者点击“按 EPW 太阳位置计算”，直接由当前 EPW 行的经纬度、时区、日期时间自动计算太阳 a/h 和太阳方向散射辐亮度。"));
 
         if (index < m_rawRows.size()) populateFieldDefinitions(m_rawRows[index]);
     }
@@ -485,40 +504,79 @@ private:
         return QVector3D(static_cast<float>(cosAltitude * std::sin(azimuth)), static_cast<float>(cosAltitude * std::cos(azimuth)), static_cast<float>(std::sin(altitude)));
     }
 
+    /**
+     * @brief 计算指定 a/h 方向的天空散射辐亮度。
+     * @param azimuthDeg 查询方向方位角，北=0°、东=90°、南=180°、西=270°。
+     * @param altitudeDeg 查询方向高度角，地平线=0°、天顶=90°。
+     * @param record 当前 EPW 记录，用于取得时间和 DHI。
+     * @return 查询方向的散射天空辐亮度，单位 W/(m²·sr)。
+     * @note 太阳位置由当前 EPW 记录的时间、经纬度和时区计算；实际方向辐亮度计算复用 calculateDirectionalSkyRadiance()，不在此重复半球积分代码。
+     */
     double directionalSkyRadiance(double azimuthDeg, double altitudeDeg, const EpwRecord& record) const
     {
-        const double pi = 3.14159265358979323846;
         const QDate date(record.year, record.month, record.day);
-        const double decimalHour = midpointHour(record);
         const double dhi = validRadiation(record.dhi, m_document.recordsPerHour);
-        if (dhi <= 0.0 || !date.isValid()) return 0.0;
+        if (!date.isValid() || dhi <= 0.0) return 0.0;
 
+        const double decimalHour = midpointHour(record);
         const SSLib::Vec3f sun = SSLib::SunDirection(static_cast<float>(decimalHour), static_cast<float>(m_document.location.timeZone), date.dayOfYear(), static_cast<float>(m_document.location.latitude), static_cast<float>(m_document.location.longitude));
-        const int cieType = m_cieTypeCombo->currentData().toInt();
-        const int altitudeSteps = 72;
-        const int azimuthSteps = 288;
-        const double dAltitude = (0.5 * pi) / static_cast<double>(altitudeSteps);
-        const double dAzimuth = (2.0 * pi) / static_cast<double>(azimuthSteps);
-        double projectedIntegral = 0.0;
+        const QVector3D sunDirectionEnu(sun[0], sun[1], sun[2]);
+        return calculateDirectionalSkyRadiance(azimuthDeg, altitudeDeg, dhi, m_cieTypeCombo->currentData().toInt(), sunDirectionEnu);
+    }
 
-        for (int altitudeIndex = 0; altitudeIndex < altitudeSteps; ++altitudeIndex) {
-            const double altitude = (altitudeIndex + 0.5) * dAltitude;
-            const double sinAltitude = std::sin(altitude);
-            const double cosAltitude = std::cos(altitude);
-            for (int azimuthIndex = 0; azimuthIndex < azimuthSteps; ++azimuthIndex) {
-                const double azimuth = (azimuthIndex + 0.5) * dAzimuth;
-                const SSLib::Vec3f direction(static_cast<float>(cosAltitude * std::sin(azimuth)), static_cast<float>(cosAltitude * std::cos(azimuth)), static_cast<float>(sinAltitude));
-                const double relativeValue = std::max(0.0, static_cast<double>(SSLib::CIEStandardSky(cieType, direction, sun, 1.0f)));
-                projectedIntegral += relativeValue * sinAltitude * cosAltitude * dAltitude * dAzimuth;
-            }
+    /** 使用当前 EPW 记录的地理位置、时间和辐射字段计算太阳位置及太阳方向能量。 */
+    void calculateFromCurrentEpwInformation()
+    {
+        if (!m_hasDocument) {
+            QMessageBox::information(this, tr("EPW Test"), tr("请先加载 EPW 文件。"));
+            return;
         }
 
-        if (projectedIntegral <= 1.0e-12) return 0.0;
-        const double absoluteScale = dhi / projectedIntegral;
-        const QVector3D queryDirection = directionFromAzimuthAltitude(azimuthDeg, altitudeDeg);
-        const SSLib::Vec3f querySky(queryDirection.x(), queryDirection.y(), queryDirection.z());
-        const double relativeAtQuery = std::max(0.0, static_cast<double>(SSLib::CIEStandardSky(cieType, querySky, sun, 1.0f)));
-        return relativeAtQuery * absoluteScale;
+        const int index = std::max(0, std::min(m_recordSpin->value() - 1, m_document.records.size() - 1));
+        const EpwRecord& record = m_document.records[index];
+        EpwSunEnergyInput input;
+        input.year = record.year;
+        input.month = record.month;
+        input.day = record.day;
+        input.hour = record.hour;
+        input.minute = record.minute;
+        input.recordsPerHour = m_document.recordsPerHour;
+        input.latitudeDeg = m_document.location.latitude;
+        input.longitudeDeg = m_document.location.longitude;
+        input.timeZoneHours = m_document.location.timeZone;
+        input.dhiWhPerM2 = record.dhi;
+        input.dniWhPerM2 = record.dni;
+        input.ghiWhPerM2 = record.ghi;
+        input.cieSkyType = m_cieTypeCombo->currentData().toInt();
+
+        const EpwSunEnergyResult result = calculateEpwSunEnergy(input);
+        if (!result.valid) {
+            QMessageBox::warning(this, tr("EPW Test"), tr("当前 EPW 记录的日期时间参数无效。"));
+            return;
+        }
+
+        m_azimuthSpin->setValue(result.sunAzimuthDeg);
+        m_altitudeSpin->setValue(std::max(0.0, std::min(90.0, result.sunAltitudeDeg)));
+        m_polar->setQueryMarker(result.sunAzimuthDeg, result.sunAltitudeDeg);
+        SkyPerspectiveParameters perspectiveParameters = m_perspective->parameters();
+        perspectiveParameters.localCamera = false;
+        perspectiveParameters.cameraAzimuthDeg = result.sunAzimuthDeg;
+        perspectiveParameters.cameraPitchDeg = std::max(-89.0, std::min(89.0, result.sunAltitudeDeg));
+        perspectiveParameters.useFiniteSkySphere = true;
+        m_perspective->setParameters(perspectiveParameters);
+        if (m_localCameraCheck) m_localCameraCheck->setChecked(false);
+        if (m_cameraAzimuthSpin) m_cameraAzimuthSpin->setValue(result.sunAzimuthDeg);
+        if (m_cameraPitchSpin) m_cameraPitchSpin->setValue(std::max(-89.0, std::min(89.0, result.sunAltitudeDeg)));
+        m_perspectiveQueryOverlay->setQuery(result.sunAzimuthDeg, result.sunAltitudeDeg);
+        m_perspectiveQueryOverlay->raise();
+        m_queryIntensityLabel->setText(tr("光强：%1 W/(m²·sr)").arg(result.diffuseSkyRadianceWPerM2Sr, 0, 'g', 10));
+        m_epwEnergyLabel->setText(tr("EPW太阳方向：a=%1°, h=%2° | 散射辐亮度=%3 W/(m²·sr) | DNI=%4 W/m²").arg(result.sunAzimuthDeg, 0, 'f', 3).arg(result.sunAltitudeDeg, 0, 'f', 3).arg(result.diffuseSkyRadianceWPerM2Sr, 0, 'g', 10).arg(result.dniWPerM2, 0, 'f', 3));
+        if (m_viewTabs) m_viewTabs->setCurrentIndex(1);
+
+        m_queryResult->setText(tr("API calculateEpwSunEnergy() 已直接使用当前 EPW 行：Lat=%1°, Lon=%2°, TZ=%3, %4-%5-%6 %7:%8。先计算太阳 a/h，再用 DHI=%9 W/m² 对 CIE 天空做半球积分标定，得到太阳方向天空散射辐亮度 %10 W/(m²·sr)。DNI=%11 W/m² 为太阳直射分量，单位不同，不与散射辐亮度直接相加；EPW GHI=%12 W/m²，DHI+DNI·sin(h)=%13 W/m²。")
+            .arg(input.latitudeDeg, 0, 'f', 4).arg(input.longitudeDeg, 0, 'f', 4).arg(input.timeZoneHours, 0, 'f', 1)
+            .arg(input.year).arg(input.month, 2, 10, QLatin1Char('0')).arg(input.day, 2, 10, QLatin1Char('0')).arg(input.hour, 2, 10, QLatin1Char('0')).arg(input.minute, 2, 10, QLatin1Char('0'))
+            .arg(result.dhiWPerM2, 0, 'f', 3).arg(result.diffuseSkyRadianceWPerM2Sr, 0, 'g', 10).arg(result.dniWPerM2, 0, 'f', 3).arg(result.ghiWPerM2, 0, 'f', 3).arg(result.estimatedGhiWPerM2, 0, 'f', 3));
     }
 
     void queryPosition()
@@ -547,7 +605,7 @@ private:
         m_perspectiveQueryOverlay->setQuery(azimuth, altitude);
         m_perspectiveQueryOverlay->raise();
         m_queryIntensityLabel->setText(tr("光强：%1 W/(m²·sr)").arg(intensity, 0, 'g', 10));
-        //if (m_viewTabs) m_viewTabs->setCurrentIndex(1);
+        if (m_viewTabs) m_viewTabs->setCurrentIndex(1);
 
         m_queryResult->setText(tr("查询位置 a=%1°, h=%2°。该值直接由 CIE Sky 在这个精确方向上的相对辐亮度，经当前 EPW 行 DHI 半球积分标定后得到，不读取 Polar cell；单位为 W/(m²·sr)。Polar 仅用于显示定位点，Perspective View 已自动朝向该方向。DNI 太阳直射不包含在此天空散射方向值中。").arg(azimuth, 0, 'f', 3).arg(altitude, 0, 'f', 3));
     }
@@ -571,6 +629,7 @@ private:
     QDoubleSpinBox* m_altitudeSpin = nullptr;
     QLabel* m_queryResult = nullptr;
     QLabel* m_queryIntensityLabel = nullptr;
+    QLabel* m_epwEnergyLabel = nullptr;
     QCheckBox* m_localCameraCheck = nullptr;
     QDoubleSpinBox* m_cameraXSpin = nullptr;
     QDoubleSpinBox* m_cameraYSpin = nullptr;
